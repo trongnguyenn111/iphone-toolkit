@@ -1,0 +1,1101 @@
+/* ==========================================================================
+   iPhone Toolkit Việt Nam — Core Application Logic (Pure Vanilla JS)
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const CATEGORY_LABELS = {
+    sideload: 'Sideload & cài đặt',
+    customize: 'Tùy biến',
+    emulator: 'Giả lập',
+    media: 'Đa phương tiện',
+    files: 'Tệp tin',
+    productivity: 'Năng suất',
+    safety: 'An toàn',
+    developer: 'Lập trình'
+  };
+
+  const DEVICE_MODELS = {
+    'iphone-11': {
+      label: 'iPhone 11',
+      isIphone11: true,
+      maxIos: null,
+      hwNote: ''
+    },
+    'iphone-11-pro': {
+      label: 'iPhone 11 Pro / 11 Pro Max',
+      isIphone11: true,
+      maxIos: null,
+      hwNote: ''
+    },
+    'iphone-8-x': {
+      label: 'iPhone 8 / 8 Plus / iPhone X',
+      isIphone11: false,
+      maxIos: [16, 7, 99],
+      hwNote: 'Lưu ý phần cứng: Dòng iPhone 8 / 8 Plus / iPhone X chính thức hỗ trợ tối đa đến nhánh iOS 16.7.x.'
+    },
+    'iphone-xr-xs': {
+      label: 'iPhone XR / XS / XS Max',
+      isIphone11: false,
+      maxIos: null,
+      hwNote: ''
+    },
+    'iphone-se': {
+      label: 'iPhone SE (2020 / 2022)',
+      isIphone11: false,
+      maxIos: null,
+      hwNote: ''
+    },
+    'iphone-12': {
+      label: 'iPhone 12 Series',
+      isIphone11: false,
+      maxIos: null,
+      hwNote: ''
+    },
+    'iphone-13': {
+      label: 'iPhone 13 Series',
+      isIphone11: false,
+      maxIos: null,
+      hwNote: ''
+    },
+    'iphone-14': {
+      label: 'iPhone 14 Series',
+      isIphone11: false,
+      maxIos: null,
+      hwNote: ''
+    },
+    'iphone-15': {
+      label: 'iPhone 15 Series',
+      isIphone11: false,
+      maxIos: null,
+      hwNote: ''
+    },
+    'iphone-16': {
+      label: 'iPhone 16 Series',
+      isIphone11: false,
+      maxIos: null,
+      hwNote: ''
+    }
+  };
+
+  const state = {
+    tools: [],
+    filteredTools: [],
+    isSample: false,
+    dataLoaded: false,
+    activeToolId: null,
+    lastFocusedElement: null,
+    deferredInstallPrompt: null
+  };
+
+  const dom = {};
+
+  /* ------------------------------------------------------------------------
+     Security & Parsing Helpers (Anti-XSS, HTTP/HTTPS only, Vietnamese text)
+     ------------------------------------------------------------------------ */
+
+  function escapeHtml(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function sanitizeHttpUrl(rawUrl) {
+    if (typeof rawUrl !== 'string') return '';
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return '';
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return parsed.href;
+      }
+    } catch (_) {
+      return '';
+    }
+    return '';
+  }
+
+  function foldVietnamese(text) {
+    if (!text) return '';
+    return String(text)
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .trim();
+  }
+
+  function categoryLabel(slug) {
+    if (slug === null || slug === undefined) return 'Chưa phân loại';
+    const raw = String(slug).trim();
+    if (!raw) return 'Chưa phân loại';
+    if (Object.prototype.hasOwnProperty.call(CATEGORY_LABELS, raw)) {
+      return CATEGORY_LABELS[raw];
+    }
+    const lower = raw.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(CATEGORY_LABELS, lower)) {
+      return CATEGORY_LABELS[lower];
+    }
+    return raw;
+  }
+
+  function shortLicenseLabel(rawLicense) {
+    if (rawLicense === null || rawLicense === undefined) return 'Chưa xác minh';
+    const raw = String(rawLicense).trim();
+    if (!raw || raw.toLowerCase() === 'chưa xác minh') return 'Chưa xác minh';
+    if (raw.toUpperCase().startsWith('NOASSERTION')) {
+      return 'Chưa nhận diện SPDX';
+    }
+    let short = raw;
+    const parenIdx = short.indexOf(' (');
+    if (parenIdx !== -1) {
+      short = short.slice(0, parenIdx).trim();
+    }
+    const semiIdx = short.indexOf(';');
+    if (semiIdx !== -1) {
+      short = short.slice(0, semiIdx).trim();
+    }
+    if (!short) return 'Chưa xác minh';
+    if (short.toUpperCase().startsWith('NOASSERTION')) {
+      return 'Chưa nhận diện SPDX';
+    }
+    return short;
+  }
+
+  function parseIphone11Support(rawVal) {
+    if (rawVal === true) {
+      return { supported: true, unknown: false, label: 'Có hỗ trợ' };
+    }
+    if (rawVal === false) {
+      return { supported: false, unknown: false, label: 'Không hỗ trợ' };
+    }
+    if (typeof rawVal === 'string') {
+      const raw = rawVal.trim();
+      const lower = raw.toLowerCase();
+      if (
+        !raw ||
+        lower === 'chưa xác minh' ||
+        lower === 'chưa rõ' ||
+        lower === 'không rõ' ||
+        lower === 'unknown' ||
+        lower === 'n/a' ||
+        lower.startsWith('chưa ')
+      ) {
+        return { supported: false, unknown: true, label: raw || 'Chưa rõ' };
+      }
+      if (lower === 'false' || lower === 'no' || lower.startsWith('không')) {
+        return { supported: false, unknown: false, label: raw };
+      }
+      if (
+        lower === 'true' ||
+        lower === 'yes' ||
+        lower.startsWith('có') ||
+        lower.includes('hỗ trợ') ||
+        lower.includes('tương thích') ||
+        lower === 'supported'
+      ) {
+        return {
+          supported: true,
+          unknown: false,
+          label: lower === 'true' ? 'Có hỗ trợ' : raw
+        };
+      }
+      return { supported: true, unknown: false, label: raw };
+    }
+    return { supported: false, unknown: true, label: 'Chưa rõ' };
+  }
+
+  function parseIosVersion(rawVal) {
+    if (rawVal === null || rawVal === undefined) return null;
+    const raw = String(rawVal).trim();
+    if (!raw) return null;
+    const lower = raw.toLowerCase();
+    if (
+      lower.includes('chưa xác minh') ||
+      lower.includes('chưa rõ') ||
+      lower.includes('không rõ') ||
+      lower === 'unknown' ||
+      lower === 'n/a'
+    ) {
+      return null;
+    }
+    const match = raw.match(/(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
+    if (!match) return null;
+    const major = parseInt(match[1], 10);
+    if (Number.isNaN(major) || major < 1 || major > 35) return null;
+    const minor = match[2] !== undefined ? parseInt(match[2], 10) : 0;
+    const patch = match[3] !== undefined ? parseInt(match[3], 10) : 0;
+    return [major, minor, patch];
+  }
+
+  function compareVersions(verA, verB) {
+    for (let i = 0; i < 3; i += 1) {
+      const a = verA[i] || 0;
+      const b = verB[i] || 0;
+      if (a > b) return 1;
+      if (a < b) return -1;
+    }
+    return 0;
+  }
+
+  function formatVersionTuple(ver) {
+    if (!ver) return 'chưa rõ';
+    if (ver[2] > 0) return `${ver[0]}.${ver[1]}.${ver[2]}`;
+    return `${ver[0]}.${ver[1]}`;
+  }
+
+  function parseTimestamp(rawDate) {
+    if (typeof rawDate !== 'string') return null;
+    const trimmed = rawDate.trim();
+    if (!trimmed) return null;
+    const lower = trimmed.toLowerCase();
+    if (lower.includes('chưa') || lower.includes('không rõ') || lower === 'n/a') {
+      return null;
+    }
+    const ts = Date.parse(trimmed);
+    return Number.isNaN(ts) ? null : ts;
+  }
+
+  function normalizeTool(raw, index) {
+    const obj = raw && typeof raw === 'object' ? raw : {};
+    const id = String(obj.id || `tool-${index + 1}`).trim();
+    const name = String(obj.name || 'Chưa đặt tên').trim();
+    const category = String(obj.category || '').trim() || 'Chưa phân loại';
+    const description_vi = String(obj.description_vi || '').trim() || 'Chưa có mô tả chi tiết.';
+    const github_url = sanitizeHttpUrl(obj.github_url);
+    const homepage = sanitizeHttpUrl(obj.homepage);
+    const ios_min = String(obj.ios_min ?? '').trim();
+    const iphone11 = typeof obj.iphone11 === 'boolean' ? obj.iphone11 : String(obj.iphone11 ?? '').trim();
+    const license = String(obj.license || '').trim() || 'Chưa xác minh';
+    const last_updated = String(obj.last_updated ?? '').trim();
+    const install_method_vi = String(obj.install_method_vi || '').trim() || 'Chưa xác minh';
+    const risk_vi = String(obj.risk_vi || '').trim() || 'Chưa xác minh';
+    const verified = obj.verified === true;
+    const source_note = String(obj.source_note ?? '').trim();
+
+    const iphone11Info = parseIphone11Support(iphone11);
+    const iosMinTuple = parseIosVersion(ios_min);
+    const updatedTs = parseTimestamp(last_updated);
+    const categoryDisplay = categoryLabel(category);
+
+    const searchHaystackRaw = `${name} ${category} ${categoryDisplay} ${description_vi}`.toLowerCase();
+    const searchHaystackFolded = foldVietnamese(searchHaystackRaw);
+
+    return {
+      id,
+      name,
+      category,
+      description_vi,
+      github_url,
+      homepage,
+      ios_min,
+      iphone11,
+      license,
+      last_updated,
+      install_method_vi,
+      risk_vi,
+      verified,
+      source_note,
+      _iphone11: iphone11Info,
+      _iosMinTuple: iosMinTuple,
+      _updatedTs: updatedTs,
+      _searchRaw: searchHaystackRaw,
+      _searchFolded: searchHaystackFolded
+    };
+  }
+
+  function extractToolsPayload(payload) {
+    if (Array.isArray(payload)) {
+      return { list: payload, explicitSample: false };
+    }
+    if (payload && typeof payload === 'object' && Array.isArray(payload.tools)) {
+      return { list: payload.tools, explicitSample: payload.is_sample === true };
+    }
+    throw new Error('Dữ liệu JSON không đúng cấu trúc mảng công cụ.');
+  }
+
+  /* ------------------------------------------------------------------------
+     Data Fetching (Primary: data/tools.json -> Fallback: data/tools.sample.json)
+     ------------------------------------------------------------------------ */
+
+  async function loadToolsData() {
+    let rawList = [];
+    let usingSample = false;
+
+    try {
+      const primaryRes = await fetch('./data/tools.json', {
+        headers: { Accept: 'application/json' }
+      });
+      if (!primaryRes.ok) {
+        throw new Error(`HTTP ${primaryRes.status}`);
+      }
+      const primaryJson = await primaryRes.json();
+      const extracted = extractToolsPayload(primaryJson);
+      rawList = extracted.list;
+      usingSample = extracted.explicitSample;
+    } catch (_) {
+      const sampleRes = await fetch('./data/tools.sample.json', {
+        headers: { Accept: 'application/json' }
+      });
+      if (!sampleRes.ok) {
+        throw new Error(`Không thể tải dữ liệu mẫu (HTTP ${sampleRes.status})`);
+      }
+      const sampleJson = await sampleRes.json();
+      const extracted = extractToolsPayload(sampleJson);
+      rawList = extracted.list;
+      usingSample = true;
+    }
+
+    state.tools = rawList.map(normalizeTool);
+    state.isSample = usingSample;
+    state.dataLoaded = true;
+  }
+
+  /* ------------------------------------------------------------------------
+     DOM Initialization & Dynamic Filters
+     ------------------------------------------------------------------------ */
+
+  function cacheDom() {
+    dom.sampleBanner = document.getElementById('sample-banner');
+    dom.pwaBadgeText = document.getElementById('pwa-badge-text');
+    dom.pwaInstallBtn = document.getElementById('pwa-install-btn');
+
+    dom.statCount = document.getElementById('stat-count');
+    dom.statVerified = document.getElementById('stat-verified');
+    dom.statSource = document.getElementById('stat-source');
+    dom.statSourceSub = document.getElementById('stat-source-sub');
+
+    dom.searchInput = document.getElementById('search-input');
+    dom.clearSearchBtn = document.getElementById('clear-search-btn');
+    dom.filterCategory = document.getElementById('filter-category');
+    dom.filterLicense = document.getElementById('filter-license');
+    dom.sortSelect = document.getElementById('sort-select');
+    dom.filterIphone11 = document.getElementById('filter-iphone11');
+    dom.resetFiltersBtn = document.getElementById('reset-filters-btn');
+
+    dom.toolsGrid = document.getElementById('tools-grid');
+    dom.emptyState = document.getElementById('empty-state');
+    dom.emptyStateTitle = document.getElementById('empty-state-title');
+    dom.emptyStateDesc = document.getElementById('empty-state-desc');
+    dom.emptyResetBtn = document.getElementById('empty-reset-btn');
+
+    dom.deviceModel = document.getElementById('device-model');
+    dom.deviceIos = document.getElementById('device-ios');
+    dom.deviceCheckBtn = document.getElementById('device-check-btn');
+    dom.deviceCheckResults = document.getElementById('device-check-results');
+    dom.presetChips = Array.from(document.querySelectorAll('[data-ios-preset]'));
+
+    dom.modal = document.getElementById('tool-modal');
+    dom.modalPanel = dom.modal.querySelector('.modal-panel');
+    dom.modalCategory = document.getElementById('modal-category');
+    dom.modalTitle = document.getElementById('modal-title');
+    dom.modalBody = document.getElementById('modal-body');
+    dom.modalLinks = document.getElementById('modal-links');
+    dom.modalCloseBtn = document.getElementById('modal-close-btn');
+    dom.modalFooterClose = document.getElementById('modal-footer-close');
+  }
+
+  function populateSelectOptions(selectEl, defaultLabel, items) {
+    const currentValue = selectEl.value;
+    const seen = new Set();
+    const uniqueOptions = [];
+
+    for (const item of items) {
+      const val = typeof item === 'object' && item !== null ? item.value : item;
+      const label = typeof item === 'object' && item !== null ? item.label : item;
+      if (!val || seen.has(val)) continue;
+      seen.add(val);
+      uniqueOptions.push({ value: val, label: label || val });
+    }
+
+    uniqueOptions.sort((a, b) =>
+      a.label.localeCompare(b.label, 'vi', { sensitivity: 'base' })
+    );
+
+    let html = `<option value="">${escapeHtml(defaultLabel)}</option>`;
+    for (const opt of uniqueOptions) {
+      html += `<option value="${escapeHtml(opt.value)}">${escapeHtml(opt.label)}</option>`;
+    }
+    selectEl.innerHTML = html;
+
+    if (currentValue && seen.has(currentValue)) {
+      selectEl.value = currentValue;
+    }
+  }
+
+  function populateDynamicFilters() {
+    populateSelectOptions(
+      dom.filterCategory,
+      'Tất cả nhóm',
+      state.tools.map((t) => ({
+        value: t.category,
+        label: categoryLabel(t.category)
+      }))
+    );
+    populateSelectOptions(
+      dom.filterLicense,
+      'Tất cả giấy phép',
+      state.tools.map((t) => shortLicenseLabel(t.license))
+    );
+  }
+
+  /* ------------------------------------------------------------------------
+     Filtering, Sorting & Rendering Tool Cards + Stats
+     ------------------------------------------------------------------------ */
+
+  function applyFiltersAndRender() {
+    const rawQuery = dom.searchInput.value.trim();
+    const queryLower = rawQuery.toLowerCase();
+    const queryFolded = foldVietnamese(rawQuery);
+    const selectedCategory = dom.filterCategory.value;
+    const selectedLicense = dom.filterLicense.value;
+    const onlyIphone11 = dom.filterIphone11.checked;
+    const sortBy = dom.sortSelect.value;
+
+    dom.clearSearchBtn.hidden = rawQuery.length === 0;
+
+    const filtered = state.tools.filter((tool) => {
+      if (rawQuery) {
+        const matchesRaw = tool._searchRaw.includes(queryLower);
+        const matchesFolded = queryFolded ? tool._searchFolded.includes(queryFolded) : false;
+        if (!matchesRaw && !matchesFolded) return false;
+      }
+      if (selectedCategory && tool.category !== selectedCategory) {
+        return false;
+      }
+      if (selectedLicense && shortLicenseLabel(tool.license) !== selectedLicense) {
+        return false;
+      }
+      if (onlyIphone11 && !tool._iphone11.supported) {
+        return false;
+      }
+      return true;
+    });
+
+    filtered.sort((a, b) => {
+      if (sortBy === 'updated-desc') {
+        if (a._updatedTs !== null && b._updatedTs !== null && a._updatedTs !== b._updatedTs) {
+          return b._updatedTs - a._updatedTs;
+        }
+        if (a._updatedTs !== null && b._updatedTs === null) return -1;
+        if (a._updatedTs === null && b._updatedTs !== null) return 1;
+      } else if (sortBy === 'updated-asc') {
+        if (a._updatedTs !== null && b._updatedTs !== null && a._updatedTs !== b._updatedTs) {
+          return a._updatedTs - b._updatedTs;
+        }
+        if (a._updatedTs !== null && b._updatedTs === null) return -1;
+        if (a._updatedTs === null && b._updatedTs !== null) return 1;
+      }
+      return a.name.localeCompare(b.name, 'vi', { sensitivity: 'base' });
+    });
+
+    state.filteredTools = filtered;
+    renderStats();
+    renderToolCards();
+  }
+
+  function renderStats() {
+    const total = state.tools.length;
+    const shown = state.filteredTools.length;
+    const verifiedCount = state.tools.filter((t) => t.verified).length;
+
+    dom.statCount.textContent = `${shown} / ${total}`;
+    dom.statVerified.textContent = `${verifiedCount}`;
+
+    dom.sampleBanner.hidden = !state.isSample;
+
+    dom.statSource.classList.remove('is-sample', 'is-live');
+    if (state.isSample) {
+      dom.statSource.textContent = 'Dữ liệu mẫu — chưa xác minh';
+      dom.statSource.classList.add('is-sample');
+      dom.statSourceSub.textContent = 'Nguồn dự phòng: data/tools.sample.json';
+    } else {
+      dom.statSource.textContent = 'Dữ liệu chính thức';
+      dom.statSource.classList.add('is-live');
+      dom.statSourceSub.textContent = 'Nguồn chính: data/tools.json';
+    }
+  }
+
+  function getIosDisplayLabel(tool) {
+    if (!tool._iosMinTuple) return 'Chưa rõ';
+    return `iOS ${tool.ios_min}+`;
+  }
+
+  function renderToolCards() {
+    if (state.filteredTools.length === 0) {
+      dom.toolsGrid.innerHTML = '';
+      dom.toolsGrid.hidden = true;
+      dom.emptyState.hidden = false;
+      return;
+    }
+
+    dom.emptyState.hidden = true;
+    dom.toolsGrid.hidden = false;
+
+    const cardsHtml = state.filteredTools
+      .map((tool) => {
+        const verifiedBadge = tool.verified
+          ? '<span class="badge badge-verified">✓ Đã xác minh</span>'
+          : '<span class="badge badge-unverified">Chưa xác minh</span>';
+
+        const iosLabel = getIosDisplayLabel(tool);
+        const updatedLabel = tool.last_updated || 'Chưa xác minh';
+
+        return `
+          <article
+            class="tool-card"
+            tabindex="0"
+            role="button"
+            data-tool-id="${escapeHtml(tool.id)}"
+            aria-label="Xem chi tiết công cụ ${escapeHtml(tool.name)}"
+          >
+            <div class="tool-card-top">
+              <div class="tool-badges">
+                <span class="badge badge-cyan">${escapeHtml(categoryLabel(tool.category))}</span>
+                ${verifiedBadge}
+              </div>
+              <h3 class="tool-name">${escapeHtml(tool.name)}</h3>
+              <p class="tool-desc">${escapeHtml(tool.description_vi)}</p>
+            </div>
+
+            <div>
+              <ul class="tool-meta-list" aria-label="Thông số tóm tắt">
+                <li class="meta-chip">iOS tối thiểu: <strong>${escapeHtml(iosLabel)}</strong></li>
+                <li class="meta-chip">iPhone 11: <strong>${escapeHtml(tool._iphone11.label)}</strong></li>
+                <li class="meta-chip">Giấy phép: <strong>${escapeHtml(shortLicenseLabel(tool.license))}</strong></li>
+              </ul>
+
+              <div class="tool-card-footer">
+                <span class="tool-updated">Cập nhật: ${escapeHtml(updatedLabel)}</span>
+                <span class="tool-detail-btn" aria-hidden="true">Chi tiết →</span>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    dom.toolsGrid.innerHTML = cardsHtml;
+  }
+
+  function resetAllFilters() {
+    dom.searchInput.value = '';
+    dom.filterCategory.value = '';
+    dom.filterLicense.value = '';
+    dom.filterIphone11.checked = false;
+    dom.sortSelect.value = 'name-asc';
+    applyFiltersAndRender();
+  }
+
+  /* ------------------------------------------------------------------------
+     Detail Modal (All Schema Fields, Safe Links, Esc, Backdrop, Focus Trap)
+     ------------------------------------------------------------------------ */
+
+  function openToolModal(toolId, triggerElement) {
+    const tool = state.tools.find((item) => item.id === toolId);
+    if (!tool) return;
+
+    state.activeToolId = tool.id;
+    state.lastFocusedElement = triggerElement || document.activeElement;
+
+    dom.modal.setAttribute('aria-label', `Chi tiết công cụ ${tool.name}`);
+    dom.modalCategory.textContent = categoryLabel(tool.category);
+    dom.modalTitle.textContent = tool.name;
+
+    const verifiedText = tool.verified
+      ? 'Đã xác minh'
+      : state.isSample
+        ? 'Chưa xác minh (Dữ liệu mẫu)'
+        : 'Chưa xác minh';
+
+    const iosMinText = tool._iosMinTuple
+      ? `${tool.ios_min} (tối thiểu iOS ${formatVersionTuple(tool._iosMinTuple)})`
+      : tool.ios_min
+        ? `${tool.ios_min} (chưa rõ phiên bản số)`
+        : 'Chưa rõ';
+
+    const iphone11RawDisplay =
+      typeof tool.iphone11 === 'boolean'
+        ? tool.iphone11
+          ? 'Có hỗ trợ (true)'
+          : 'Không hỗ trợ (false)'
+        : tool.iphone11 || 'Chưa rõ';
+
+    const lastUpdatedDisplay = tool.last_updated || 'Chưa xác minh';
+    const sourceNoteDisplay = tool.source_note || 'Chưa ghi nguồn kiểm chứng.';
+
+    const githubFieldHtml = tool.github_url
+      ? `<a class="detail-link-text" href="${escapeHtml(tool.github_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tool.github_url)}</a>`
+      : '<span>Chưa khai báo</span>';
+
+    const homepageFieldHtml = tool.homepage
+      ? `<a class="detail-link-text" href="${escapeHtml(tool.homepage)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tool.homepage)}</a>`
+      : '<span>Chưa khai báo / Chưa xác minh</span>';
+
+    dom.modalBody.innerHTML = `
+      <div class="detail-section">
+        <span class="detail-label">Mô tả công cụ</span>
+        <p class="detail-text">${escapeHtml(tool.description_vi)}</p>
+      </div>
+
+      <dl class="detail-grid" style="margin: 0;">
+        <div class="detail-kv">
+          <dt class="detail-label">Mã định danh (ID)</dt>
+          <dd><code>${escapeHtml(tool.id)}</code></dd>
+        </div>
+        <div class="detail-kv">
+          <dt class="detail-label">Trạng thái xác minh</dt>
+          <dd>${escapeHtml(verifiedText)}</dd>
+        </div>
+        <div class="detail-kv">
+          <dt class="detail-label">Yêu cầu iOS tối thiểu</dt>
+          <dd>${escapeHtml(iosMinText)}</dd>
+        </div>
+        <div class="detail-kv">
+          <dt class="detail-label">Hỗ trợ iPhone 11</dt>
+          <dd>${escapeHtml(iphone11RawDisplay)}</dd>
+        </div>
+        <div class="detail-kv">
+          <dt class="detail-label">Giấy phép mã nguồn</dt>
+          <dd>${escapeHtml(tool.license)}</dd>
+        </div>
+        <div class="detail-kv">
+          <dt class="detail-label">Cập nhật lần cuối</dt>
+          <dd>${escapeHtml(lastUpdatedDisplay)}</dd>
+        </div>
+        <div class="detail-kv">
+          <dt class="detail-label">Kho mã nguồn GitHub</dt>
+          <dd>${githubFieldHtml}</dd>
+        </div>
+        <div class="detail-kv">
+          <dt class="detail-label">Trang chủ dự án</dt>
+          <dd>${homepageFieldHtml}</dd>
+        </div>
+      </dl>
+
+      <div class="detail-section">
+        <span class="detail-label">Phương thức cài đặt &amp; sử dụng</span>
+        <p class="detail-text">${escapeHtml(tool.install_method_vi)}</p>
+      </div>
+
+      <div class="detail-section detail-section-warn">
+        <span class="detail-label">Cảnh báo rủi ro &amp; lưu ý</span>
+        <p class="detail-text">${escapeHtml(tool.risk_vi)}</p>
+      </div>
+
+      <div class="detail-section">
+        <span class="detail-label">Nguồn kiểm chứng</span>
+        <p class="detail-text">${escapeHtml(sourceNoteDisplay)}</p>
+      </div>
+    `;
+
+    let linksHtml = '';
+    if (tool.github_url) {
+      linksHtml += `
+        <a
+          class="btn btn-primary"
+          href="${escapeHtml(tool.github_url)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Mở kho mã nguồn GitHub của ${escapeHtml(tool.name)} trong thẻ mới"
+        >
+          Mã nguồn GitHub ↗
+        </a>
+      `;
+    }
+    if (tool.homepage) {
+      linksHtml += `
+        <a
+          class="btn btn-ghost"
+          href="${escapeHtml(tool.homepage)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Mở trang chủ của ${escapeHtml(tool.name)} trong thẻ mới"
+        >
+          Trang chủ ↗
+        </a>
+      `;
+    }
+    dom.modalLinks.innerHTML = linksHtml;
+
+    dom.modal.hidden = false;
+    document.body.classList.add('modal-open');
+    dom.modalBody.scrollTop = 0;
+
+    requestAnimationFrame(() => {
+      dom.modalCloseBtn.focus();
+    });
+  }
+
+  function closeToolModal() {
+    if (dom.modal.hidden) return;
+    dom.modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    state.activeToolId = null;
+
+    if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
+      state.lastFocusedElement.focus();
+    }
+    state.lastFocusedElement = null;
+  }
+
+  function getModalFocusableElements() {
+    const selector = [
+      'a[href]',
+      'button:not([disabled])',
+      'input:not([disabled])',
+      'select:not([disabled])',
+      'textarea:not([disabled])',
+      '[tabindex]:not([tabindex="-1"])'
+    ].join(',');
+
+    return Array.from(dom.modalPanel.querySelectorAll(selector)).filter(
+      (el) => !el.hidden && el.offsetParent !== null
+    );
+  }
+
+  function handleModalKeydown(event) {
+    if (dom.modal.hidden) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeToolModal();
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      const focusables = getModalFocusableElements();
+      if (focusables.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (event.shiftKey) {
+        if (document.activeElement === first || !dom.modalPanel.contains(document.activeElement)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !dom.modalPanel.contains(document.activeElement)) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Device Compatibility Checker (data-feature="device-check")
+     ------------------------------------------------------------------------ */
+
+  function syncPresetChipHighlight(rawIosText) {
+    const trimmed = String(rawIosText || '').trim();
+    for (const chip of dom.presetChips) {
+      chip.classList.toggle('is-active', chip.getAttribute('data-ios-preset') === trimmed);
+    }
+  }
+
+  function evaluateDeviceCompatibility() {
+    if (!state.dataLoaded) return;
+
+    const modelKey = dom.deviceModel.value;
+    const modelInfo = DEVICE_MODELS[modelKey] || {
+      label: dom.deviceModel.options[dom.deviceModel.selectedIndex]?.text || 'iPhone',
+      isIphone11: modelKey.includes('iphone-11'),
+      maxIos: null,
+      hwNote: ''
+    };
+
+    const rawUserIos = dom.deviceIos.value.trim();
+    syncPresetChipHighlight(rawUserIos);
+
+    const userIosTuple = parseIosVersion(rawUserIos);
+
+    if (!userIosTuple) {
+      dom.deviceCheckResults.innerHTML = `
+        <div class="device-summary">
+          <strong>Chưa nhận diện được phiên bản iOS.</strong>
+          Vui lòng nhập số phiên bản hợp lệ (ví dụ: <code>15.8</code>, <code>16.7</code>, <code>17.4</code>) hoặc bấm nút chọn nhanh ở trên.
+          <div class="device-hw-note">Kết quả gợi ý dựa trên dữ liệu khai báo, chưa xác minh trên máy thật.</div>
+        </div>
+      `;
+      return;
+    }
+
+    const formattedUserIos = formatVersionTuple(userIosTuple);
+    const exceedsHardwareMax =
+      modelInfo.maxIos && compareVersions(userIosTuple, modelInfo.maxIos) > 0;
+
+    const compatible = [];
+    const uncertain = [];
+    const incompatible = [];
+
+    for (const tool of state.tools) {
+      const reasons = [];
+      let isBlocked = false;
+      let hasUnknown = false;
+
+      // 1. Check ios_min
+      if (!tool._iosMinTuple) {
+        hasUnknown = true;
+        reasons.push('Yêu cầu iOS tối thiểu: chưa rõ');
+      } else if (compareVersions(userIosTuple, tool._iosMinTuple) >= 0) {
+        reasons.push(`Đạt iOS tối thiểu (${tool.ios_min}+)`);
+      } else {
+        isBlocked = true;
+        reasons.push(`Cần tối thiểu iOS ${tool.ios_min} (máy bạn đang iOS ${formattedUserIos})`);
+      }
+
+      // 2. Check iphone11 flag when checking iPhone 11 / 11 Pro
+      if (modelInfo.isIphone11) {
+        if (tool._iphone11.unknown) {
+          hasUnknown = true;
+          reasons.push('Hỗ trợ iPhone 11: chưa rõ');
+        } else if (!tool._iphone11.supported) {
+          isBlocked = true;
+          reasons.push('Khai báo không hỗ trợ iPhone 11');
+        } else {
+          reasons.push(`iPhone 11: ${tool._iphone11.label}`);
+        }
+      }
+
+      const entry = {
+        tool,
+        reasonText: reasons.join(' • ')
+      };
+
+      if (isBlocked) {
+        incompatible.push(entry);
+      } else if (hasUnknown) {
+        uncertain.push(entry);
+      } else {
+        compatible.push(entry);
+      }
+    }
+
+    const hwWarningHtml = exceedsHardwareMax
+      ? `<div class="device-hw-note">⚠️ ${escapeHtml(modelInfo.hwNote)} Hãy kiểm tra lại phiên bản iOS thực tế trong Cài đặt &gt; Cài đặt chung &gt; Giới thiệu.</div>`
+      : '';
+
+    const renderGroup = (title, cssClass, items, emptyMsg) => {
+      if (items.length === 0) {
+        return `
+          <div class="compat-group ${cssClass}">
+            <h3 class="compat-group-title">${escapeHtml(title)} (0)</h3>
+            <p class="compat-item-reason" style="margin:0;">${escapeHtml(emptyMsg)}</p>
+          </div>
+        `;
+      }
+
+      const listHtml = items
+        .map(
+          ({ tool, reasonText }) => `
+            <li>
+              <button
+                type="button"
+                class="compat-item-btn"
+                data-open-tool="${escapeHtml(tool.id)}"
+                aria-label="Mở chi tiết ${escapeHtml(tool.name)} — ${escapeHtml(reasonText)}"
+              >
+                <span class="compat-item-name">${escapeHtml(tool.name)} (${escapeHtml(categoryLabel(tool.category))})</span>
+                <span class="compat-item-reason">${escapeHtml(reasonText)}</span>
+              </button>
+            </li>
+          `
+        )
+        .join('');
+
+      return `
+        <div class="compat-group ${cssClass}">
+          <h3 class="compat-group-title">${escapeHtml(title)} (${items.length})</h3>
+          <ul class="compat-list">${listHtml}</ul>
+        </div>
+      `;
+    };
+
+    dom.deviceCheckResults.innerHTML = `
+      <div class="device-summary">
+        Đang kiểm tra cho <strong>${escapeHtml(modelInfo.label)}</strong> chạy <strong>iOS ${escapeHtml(formattedUserIos)}</strong>:
+        có <strong>${compatible.length}</strong> công cụ phù hợp, <strong>${uncertain.length}</strong> công cụ thông số chưa rõ và <strong>${incompatible.length}</strong> công cụ chưa đáp ứng.
+        <div class="device-hw-note">Kết quả gợi ý dựa trên dữ liệu khai báo, chưa xác minh trên máy thật.</div>
+        ${hwWarningHtml}
+      </div>
+      ${renderGroup(
+        '✓ Công cụ phù hợp để tham khảo',
+        'compat-ok',
+        compatible,
+        'Không có công cụ nào khớp hoàn toàn thông số đã khai báo.'
+      )}
+      ${renderGroup(
+        '? Cần kiểm tra thêm (iOS tối thiểu: chưa rõ)',
+        'compat-unknown',
+        uncertain,
+        'Tất cả công cụ còn lại đều đã có thông số phiên bản rõ ràng.'
+      )}
+      ${renderGroup(
+        '✕ Chưa đáp ứng yêu cầu phiên bản / thiết bị',
+        'compat-no',
+        incompatible,
+        'Không có công cụ nào bị loại trừ ở cấu hình này.'
+      )}
+    `;
+  }
+
+  /* ------------------------------------------------------------------------
+     PWA & Service Worker Registration (data-feature="pwa")
+     ------------------------------------------------------------------------ */
+
+  function updateNetworkBadge(swReady) {
+    if (!navigator.onLine) {
+      dom.pwaBadgeText.textContent = 'Đang ngoại tuyến — dùng bộ nhớ đệm';
+      dom.pwaBadgeText.classList.add('is-offline');
+      return;
+    }
+    dom.pwaBadgeText.classList.remove('is-offline');
+    if (swReady) {
+      dom.pwaBadgeText.textContent = 'PWA: Sẵn sàng chạy ngoại tuyến';
+    } else {
+      dom.pwaBadgeText.textContent = 'Trực tuyến (chế độ trình duyệt)';
+    }
+  }
+
+  async function registerServiceWorker() {
+    let swReady = false;
+    if ('serviceWorker' in navigator) {
+      try {
+        const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+        swReady = Boolean(reg);
+      } catch (_) {
+        swReady = false;
+      }
+    }
+    updateNetworkBadge(swReady);
+
+    window.addEventListener('online', () => updateNetworkBadge(swReady));
+    window.addEventListener('offline', () => updateNetworkBadge(swReady));
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      state.deferredInstallPrompt = event;
+      dom.pwaInstallBtn.hidden = false;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      state.deferredInstallPrompt = null;
+      dom.pwaInstallBtn.hidden = true;
+      dom.pwaBadgeText.textContent = 'PWA: Đã cài vào thiết bị';
+    });
+
+    dom.pwaInstallBtn.addEventListener('click', async () => {
+      if (!state.deferredInstallPrompt) return;
+      state.deferredInstallPrompt.prompt();
+      try {
+        await state.deferredInstallPrompt.userChoice;
+      } catch (_) {
+        // Ignore user dismissal
+      }
+      state.deferredInstallPrompt = null;
+      dom.pwaInstallBtn.hidden = true;
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Event Binding & Bootstrapping
+     ------------------------------------------------------------------------ */
+
+  function bindEvents() {
+    dom.searchInput.addEventListener('input', applyFiltersAndRender);
+    dom.clearSearchBtn.addEventListener('click', () => {
+      dom.searchInput.value = '';
+      applyFiltersAndRender();
+      dom.searchInput.focus();
+    });
+
+    dom.filterCategory.addEventListener('change', applyFiltersAndRender);
+    dom.filterLicense.addEventListener('change', applyFiltersAndRender);
+    dom.sortSelect.addEventListener('change', applyFiltersAndRender);
+    dom.filterIphone11.addEventListener('change', applyFiltersAndRender);
+
+    dom.resetFiltersBtn.addEventListener('click', resetAllFilters);
+    dom.emptyResetBtn.addEventListener('click', resetAllFilters);
+
+    // Delegate click & keyboard activation on tool cards
+    dom.toolsGrid.addEventListener('click', (event) => {
+      const card = event.target.closest('[data-tool-id]');
+      if (!card) return;
+      openToolModal(card.getAttribute('data-tool-id'), card);
+    });
+
+    dom.toolsGrid.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const card = event.target.closest('[data-tool-id]');
+      if (!card) return;
+      event.preventDefault();
+      openToolModal(card.getAttribute('data-tool-id'), card);
+    });
+
+    // Device checker events
+    dom.deviceModel.addEventListener('change', evaluateDeviceCompatibility);
+    dom.deviceIos.addEventListener('input', evaluateDeviceCompatibility);
+    dom.deviceCheckBtn.addEventListener('click', evaluateDeviceCompatibility);
+
+    for (const chip of dom.presetChips) {
+      chip.addEventListener('click', () => {
+        const presetVal = chip.getAttribute('data-ios-preset') || '';
+        dom.deviceIos.value = presetVal;
+        evaluateDeviceCompatibility();
+      });
+    }
+
+    dom.deviceCheckResults.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-open-tool]');
+      if (!trigger) return;
+      openToolModal(trigger.getAttribute('data-open-tool'), trigger);
+    });
+
+    // Modal close events & focus trap
+    dom.modalCloseBtn.addEventListener('click', closeToolModal);
+    dom.modalFooterClose.addEventListener('click', closeToolModal);
+    dom.modal.addEventListener('click', (event) => {
+      if (event.target === dom.modal) {
+        closeToolModal();
+      }
+    });
+    document.addEventListener('keydown', handleModalKeydown);
+  }
+
+  async function initApp() {
+    cacheDom();
+    bindEvents();
+    registerServiceWorker();
+
+    try {
+      await loadToolsData();
+      populateDynamicFilters();
+      applyFiltersAndRender();
+      evaluateDeviceCompatibility();
+    } catch (err) {
+      dom.statSource.textContent = 'Lỗi nạp dữ liệu';
+      dom.statSourceSub.textContent = 'Không thể đọc tệp JSON dữ liệu';
+      dom.toolsGrid.hidden = true;
+      dom.emptyState.hidden = false;
+      dom.emptyStateTitle.textContent = 'Không thể tải dữ liệu công cụ';
+      dom.emptyStateDesc.textContent =
+        err && err.message
+          ? err.message
+          : 'Vui lòng kiểm tra kết nối mạng hoặc chạy ứng dụng qua máy chủ HTTP cục bộ.';
+      dom.emptyResetBtn.textContent = 'Tải lại trang';
+      dom.emptyResetBtn.onclick = () => window.location.reload();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+  } else {
+    initApp();
+  }
+})();

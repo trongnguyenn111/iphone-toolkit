@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iphone-toolkit.local/schema.json",
+  "title": "iPhone Toolkit Việt Nam — Tools Dataset",
+  "description": "Lược đồ dữ liệu chuẩn cho danh mục công cụ iPhone Toolkit Việt Nam.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "updated_at",
+    "tools"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "tools": {
+      "type": "array",
+      "minItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "category",
+          "description_vi",
+          "github_url",
+          "homepage",
+          "ios_min",
+          "iphone11",
+          "license",
+          "last_updated",
+          "install_method_vi",
+          "risk_vi",
+          "verified",
+          "source_note"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "sideload",
+              "customize",
+              "emulator",
+              "media",
+              "files",
+              "productivity",
+              "safety",
+              "developer"
+            ]
+          },
+          "description_vi": {
+            "type": "string",
+            "minLength": 1
+          },
+          "github_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://github\\.com/.+"
+          },
+          "homepage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ios_min": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]+\\.[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "iphone11": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_updated": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "install_method_vi": {
+            "type": "string",
+            "minLength": 1
+          },
+          "risk_vi": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "source_note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

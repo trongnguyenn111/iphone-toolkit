@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>iPhone Toolkit Việt Nam — Công cụ mã nguồn mở &amp; Sideload an toàn</title>
+  <meta name="description" content="Danh mục công cụ sideload và tiện ích iPhone mã nguồn mở bằng tiếng Việt. Kiểm tra tương thích thiết bị, hướng dẫn tự ký IPA an toàn và bảo vệ tài khoản iCloud.">
+  <meta name="theme-color" content="#06b6d4">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="iPhone Toolkit">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div id="sample-banner" class="sample-banner" role="status" aria-live="polite" hidden>
+    <div class="sample-banner-inner">
+      <span class="sample-dot" aria-hidden="true"></span>
+      <div class="sample-text">
+        <strong>Đang dùng dữ liệu mẫu — chưa xác minh</strong>
+        <span>Chưa tìm thấy <code>data/tools.json</code> nên ứng dụng tự động chuyển sang <code>data/tools.sample.json</code> để minh họa.</span>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="hero-card glass-panel">
+        <div class="hero-top">
+          <div class="brand-wrap">
+            <img src="./icons/icon.svg" alt="Biểu tượng iPhone Toolkit Việt Nam" class="brand-icon" width="52" height="52">
+            <div class="brand-copy">
+              <span class="eyebrow">Cẩm nang mã nguồn mở</span>
+              <h1>iPhone Toolkit Việt Nam</h1>
+            </div>
+          </div>
+
+          <div id="pwa-status" class="pwa-box" data-feature="pwa" role="status" aria-live="polite">
+            <span id="pwa-badge-text" class="pwa-pill">PWA: Đang khởi tạo ngoại tuyến…</span>
+            <button type="button" id="pwa-install-btn" class="btn btn-install" hidden aria-label="Cài đặt ứng dụng iPhone Toolkit vào màn hình chính">
+              Cài ứng dụng
+            </button>
+          </div>
+        </div>
+
+        <p class="hero-lead">
+          Tra cứu công cụ sideload &amp; tiện ích iOS mã nguồn mở, kiểm tra nhanh độ tương thích theo dòng máy và đọc hướng dẫn bảo vệ Apple ID / iCloud trước rủi ro lừa đảo.
+        </p>
+
+        <nav class="quick-nav" aria-label="Điều hướng nhanh các mục">
+          <a class="nav-pill" href="#tools-section">Danh mục công cụ</a>
+          <a class="nav-pill" href="#device-check">Kiểm tra máy</a>
+          <a class="nav-pill" href="#sideload-guide">Sideload an toàn</a>
+          <a class="nav-pill" href="#icloud-safety">An toàn iCloud</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-stack">
+    <!-- Thống kê dữ liệu -->
+    <section id="stats-bar" class="stats-grid" data-feature="stats" aria-label="Thống kê trạng thái công cụ">
+      <div class="stat-card glass-panel">
+        <span class="stat-label">Đang hiện / Tổng số</span>
+        <strong id="stat-count" class="stat-value">0 / 0</strong>
+        <span class="stat-sub">công cụ trong danh sách</span>
+      </div>
+      <div class="stat-card glass-panel">
+        <span class="stat-label">Đã xác minh</span>
+        <strong id="stat-verified" class="stat-value">0</strong>
+        <span class="stat-sub">mục đã kiểm chứng thực tế</span>
+      </div>
+      <div class="stat-card stat-card-wide glass-panel">
+        <span class="stat-label">Trạng thái dữ liệu</span>
+        <strong id="stat-source" class="stat-value stat-value-text">Đang nạp dữ liệu…</strong>
+        <span id="stat-source-sub" class="stat-sub">Kiểm tra nguồn dữ liệu cục bộ</span>
+      </div>
+    </section>
+
+    <!-- Bộ lọc, tìm kiếm & Danh sách công cụ -->
+    <section id="tools-section" class="section-block" aria-labelledby="tools-heading">
+      <div class="controls-card glass-panel">
+        <div class="section-head">
+          <div>
+            <h2 id="tools-heading">Danh mục công cụ iPhone</h2>
+            <p class="section-desc">Chạm vào từng thẻ công cụ để xem đầy đủ thông tin cài đặt, rủi ro và liên kết mã nguồn.</p>
+          </div>
+        </div>
+
+        <div class="search-field-wrap">
+          <label for="search-input" class="field-label">Tìm kiếm nhanh</label>
+          <div class="search-input-box">
+            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+              <path d="M20 20L16.35 16.35" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="control-input search-input"
+              data-feature="search"
+              placeholder="Tìm theo tên, mô tả hoặc nhóm công cụ…"
+              autocomplete="off"
+              enterkeyhint="search"
+              aria-label="Tìm kiếm công cụ theo tên, mô tả hoặc nhóm"
+            >
+            <button type="button" id="clear-search-btn" class="icon-btn clear-btn" hidden aria-label="Xóa từ khóa tìm kiếm">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div class="filters-grid">
+          <div class="field-group">
+            <label for="filter-category" class="field-label">Nhóm công cụ</label>
+            <select id="filter-category" class="control-select" data-feature="filter-category" aria-label="Lọc theo nhóm công cụ">
+              <option value="">Tất cả nhóm</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="filter-license" class="field-label">Giấy phép</label>
+            <select id="filter-license" class="control-select" data-feature="filter-license" aria-label="Lọc theo giấy phép mã nguồn">
+              <option value="">Tất cả giấy phép</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="sort-select" class="field-label">Sắp xếp</label>
+            <select id="sort-select" class="control-select" data-feature="sort" aria-label="Sắp xếp danh sách công cụ">
+              <option value="name-asc">Tên A → Z</option>
+              <option value="updated-desc">Cập nhật mới nhất</option>
+              <option value="updated-asc">Cập nhật cũ nhất</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toolbar-actions">
+          <label class="checkbox-card" for="filter-iphone11">
+            <input
+              type="checkbox"
+              id="filter-iphone11"
+              class="checkbox-input"
+              data-feature="filter-iphone11"
+              aria-label="Chỉ lọc công cụ hỗ trợ iPhone 11"
+            >
+            <span class="checkbox-text">Chỉ hiện công cụ hỗ trợ iPhone 11</span>
+          </label>
+
+          <button type="button" id="reset-filters-btn" class="btn btn-ghost" aria-label="Đặt lại toàn bộ tìm kiếm và bộ lọc">
+            Đặt lại bộ lọc
+          </button>
+        </div>
+      </div>
+
+      <div id="tools-grid" class="tools-grid" aria-live="polite"></div>
+
+      <div id="empty-state" class="empty-state glass-panel" hidden aria-live="polite">
+        <p id="empty-state-title" class="empty-title">Không tìm thấy công cụ phù hợp</p>
+        <p id="empty-state-desc" class="empty-desc">Hãy thử đổi từ khóa khác hoặc đặt lại các điều kiện lọc hiện tại.</p>
+        <button type="button" id="empty-reset-btn" class="btn btn-primary">Xóa bộ lọc &amp; hiện tất cả</button>
+      </div>
+    </section>
+
+    <!-- Kiểm tra máy hợp công cụ -->
+    <section id="device-check" class="section-card glass-panel" data-feature="device-check" aria-labelledby="device-check-heading">
+      <div class="section-head">
+        <div>
+          <span class="section-tag">Trợ lý tương thích</span>
+          <h2 id="device-check-heading">Kiểm tra máy hợp công cụ</h2>
+          <p class="section-desc">Chọn dòng iPhone và nhập hoặc chọn phiên bản iOS hiện tại để đối chiếu với thông số <code>ios_min</code> và khả năng hỗ trợ <code>iphone11</code>.</p>
+        </div>
+      </div>
+
+      <div class="disclaimer-banner" role="note">
+        <strong>Lưu ý quan trọng:</strong> Kết quả gợi ý dựa trên dữ liệu khai báo, chưa xác minh trên máy thật.
+      </div>
+
+      <div class="device-form-grid">
+        <div class="field-group">
+          <label for="device-model" class="field-label">Dòng máy iPhone của bạn</label>
+          <select id="device-model" class="control-select" aria-label="Chọn dòng máy iPhone">
+            <option value="iphone-11" selected>iPhone 11</option>
+            <option value="iphone-11-pro">iPhone 11 Pro / 11 Pro Max</option>
+            <option value="iphone-8-x">iPhone 8 / 8 Plus / iPhone X</option>
+            <option value="iphone-xr-xs">iPhone XR / XS / XS Max</option>
+            <option value="iphone-se">iPhone SE (2020 / 2022)</option>
+            <option value="iphone-12">iPhone 12 / 12 mini / 12 Pro / 12 Pro Max</option>
+            <option value="iphone-13">iPhone 13 / 13 mini / 13 Pro / 13 Pro Max</option>
+            <option value="iphone-14">iPhone 14 / 14 Plus / 14 Pro / 14 Pro Max</option>
+            <option value="iphone-15">iPhone 15 / 15 Plus / 15 Pro / 15 Pro Max</option>
+            <option value="iphone-16">iPhone 16 / 16 Plus / 16 Pro / 16 Pro Max</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="device-ios" class="field-label">Phiên bản iOS hiện tại (nhập hoặc chọn)</label>
+          <input
+            type="text"
+            id="device-ios"
+            class="control-input"
+            inputmode="decimal"
+            list="ios-presets"
+            value="17.4"
+            placeholder="Ví dụ: 15.8, 16.6, 17.4, 18.1…"
+            aria-label="Nhập hoặc chọn phiên bản iOS"
+          >
+          <datalist id="ios-presets">
+            <option value="14.8"></option>
+            <option value="15.8"></option>
+            <option value="16.7"></option>
+            <option value="17.0"></option>
+            <option value="17.4"></option>
+            <option value="17.7"></option>
+            <option value="18.0"></option>
+            <option value="18.2"></option>
+          </datalist>
+        </div>
+      </div>
+
+      <div class="preset-wrap" aria-label="Chọn nhanh phiên bản iOS phổ biến">
+        <span class="preset-label">Chọn nhanh iOS:</span>
+        <div class="preset-row">
+          <button type="button" class="preset-chip" data-ios-preset="14.8">iOS 14.8</button>
+          <button type="button" class="preset-chip" data-ios-preset="15.8">iOS 15.8</button>
+          <button type="button" class="preset-chip" data-ios-preset="16.7">iOS 16.7</button>
+          <button type="button" class="preset-chip is-active" data-ios-preset="17.4">iOS 17.4</button>
+          <button type="button" class="preset-chip" data-ios-preset="18.1">iOS 18.1</button>
+        </div>
+      </div>
+
+      <div class="device-actions">
+        <button type="button" id="device-check-btn" class="btn btn-primary">
+          Phân tích công cụ phù hợp
+        </button>
+      </div>
+
+      <div id="device-check-results" class="device-results" aria-live="polite"></div>
+    </section>
+
+    <!-- Hướng dẫn Sideload an toàn -->
+    <section id="sideload-guide" class="section-card glass-panel" data-feature="sideload-guide" aria-labelledby="sideload-heading">
+      <div class="section-head">
+        <div>
+          <span class="section-tag tag-emerald">Nguyên tắc tự ký IPA</span>
+          <h2 id="sideload-heading">Hướng dẫn Sideload an toàn</h2>
+          <p class="section-desc">Tuân thủ 6 nguyên tắc cốt lõi dưới đây để trải nghiệm ứng dụng mã nguồn mở trên iPhone mà không đánh đổi quyền riêng tư hay độ ổn định của máy.</p>
+        </div>
+      </div>
+
+      <div class="guide-grid">
+        <article class="guide-item">
+          <span class="guide-num" aria-hidden="true">01</span>
+          <h3>Ký bằng Apple ID của chính mình</h3>
+          <p>Luôn tự ký ứng dụng bằng <strong>Apple ID của chính mình</strong> (hoặc một Apple ID phụ do chính bạn tự tạo và kiểm soát) qua công cụ mã nguồn mở minh bạch như AltStore hoặc SideStore.</p>
+        </article>
+
+        <article class="guide-item">
+          <span class="guide-num" aria-hidden="true">02</span>
+          <h3>Chứng chỉ miễn phí hết hạn ~7 ngày phải ký lại</h3>
+          <p>Với tài khoản Apple miễn phí, chứng chỉ ký ứng dụng sẽ <strong>hết hạn sau khoảng ~7 ngày</strong>. Bạn bắt buộc phải gia hạn / ký lại (refresh) định kỳ trước hạn để ứng dụng không bị văng khi mở.</p>
+        </article>
+
+        <article class="guide-item">
+          <span class="guide-num" aria-hidden="true">03</span>
+          <h3>Tối đa 3 app sideload cùng lúc (tài khoản miễn phí)</h3>
+          <p>Apple giới hạn tài khoản miễn phí chỉ kích hoạt <strong>tối đa 3 app sideload cùng lúc</strong> trên một chiếc iPhone (bao gồm cả chính ứng dụng quản lý như AltStore/SideStore) và tối đa 10 App ID mỗi 7 ngày.</p>
+        </article>
+
+        <article class="guide-item guide-item-danger">
+          <span class="guide-num" aria-hidden="true">04</span>
+          <h3>KHÔNG dùng chứng chỉ doanh nghiệp dùng chung, ESign lậu, IPA bẻ khóa</h3>
+          <p>Tuyệt đối <strong>KHÔNG dùng chứng chỉ doanh nghiệp (Enterprise) dùng chung</strong>, bản <strong>ESign lậu / mod</strong>, cấu hình MDM/DNS lạ hoặc <strong>tệp IPA bẻ khóa (crack)</strong>. Chúng thường chứa mã độc theo dõi, đánh cắp phiên đăng nhập và dễ bị Apple thu hồi bất ngờ.</p>
+        </article>
+
+        <article class="guide-item">
+          <span class="guide-num" aria-hidden="true">05</span>
+          <h3>Chỉ tải IPA từ nguồn chính thức của tác giả</h3>
+          <p><strong>Chỉ tải tệp IPA từ nguồn chính thức của tác giả</strong> (chẳng hạn mục GitHub Releases hoặc trang chủ đã được xác thực của dự án). Tránh xa các kho tải lại không rõ người đóng gói.</p>
+        </article>
+
+        <article class="guide-item">
+          <span class="guide-num" aria-hidden="true">06</span>
+          <h3>Sao lưu dữ liệu trước khi thử nghiệm</h3>
+          <p>Luôn <strong>sao lưu toàn bộ dữ liệu quan trọng trước khi thử nghiệm</strong> (qua Finder / iTunes trên máy tính cá nhân hoặc iCloud), đặc biệt trước khi thiết lập tệp pairing, VPN cục bộ hoặc bật JIT.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- An toàn iCloud & Chống lừa đảo -->
+    <section id="icloud-safety" class="section-card glass-panel" data-feature="icloud-safety" aria-labelledby="icloud-heading">
+      <div class="section-head">
+        <div>
+          <span class="section-tag tag-amber">Bảo vệ tài khoản Apple</span>
+          <h2 id="icloud-heading">An toàn iCloud &amp; Phòng tránh link lừa đảo</h2>
+          <p class="section-desc">Kẻ xấu thường lợi dụng nhu cầu cài ứng dụng miễn phí hoặc mở tính năng ẩn trên iPhone để đánh cắp tài khoản iCloud và khóa máy tống tiền.</p>
+        </div>
+      </div>
+
+      <ul class="safety-list">
+        <li class="safety-item">
+          <span class="safety-icon" aria-hidden="true">🛡️</span>
+          <div>
+            <h3>Không nhập mật khẩu iCloud hay OTP vào trang lạ</h3>
+            <p>Tuyệt đối <strong>không nhập mật khẩu iCloud hoặc mã OTP vào trang web lạ</strong>, cửa sổ bật lên (pop-up), bot Telegram hay biểu mẫu giả danh hỗ trợ kỹ thuật. Tuyệt đối không đăng nhập iCloud của người lạ vào mục Cài đặt của máy bạn.</p>
+          </div>
+        </li>
+
+        <li class="safety-item">
+          <span class="safety-icon" aria-hidden="true">🔍</span>
+          <div>
+            <h3>Kiểm tra kỹ tên miền chính thức apple.com / icloud.com</h3>
+            <p>Trước khi đăng nhập trên trình duyệt, luôn kiểm tra thanh địa chỉ đúng chính xác tên miền <strong><code>apple.com</code></strong> hoặc <strong><code>icloud.com</code></strong> có kết nối HTTPS hợp lệ. Cảnh giác với các tên miền nhái chữ cái như <code>app1e.com</code>, <code>icloud-vn.net</code>.</p>
+          </div>
+        </li>
+
+        <li class="safety-item">
+          <span class="safety-icon" aria-hidden="true">🔐</span>
+          <div>
+            <h3>Luôn bật xác thực hai yếu tố (2FA)</h3>
+            <p>Kích hoạt <strong>xác thực hai yếu tố (Two-Factor Authentication)</strong> cho Apple ID và kiểm tra định kỳ danh sách thiết bị tin cậy trong phần Cài đặt tài khoản để kịp thời gỡ bỏ thiết bị lạ.</p>
+          </div>
+        </li>
+
+        <li class="safety-item">
+          <span class="safety-icon" aria-hidden="true">⚠️</span>
+          <div>
+            <h3>Cảnh giác link rút gọn hứa tặng chứng chỉ / app miễn phí</h3>
+            <p>Tránh xa các <strong>link rút gọn hứa tặng chứng chỉ doanh nghiệp miễn phí, app trả phí bẻ khóa</strong> trên mạng xã hội, bình luận video ngắn hoặc nhóm chat. Không cài đặt Hồ sơ cấu hình (Configuration Profile) không rõ nguồn gốc.</p>
+          </div>
+        </li>
+
+        <li class="safety-item">
+          <span class="safety-icon" aria-hidden="true">🚫</span>
+          <div>
+            <h3>Không chia sẻ mã xác minh cho bất kỳ ai</h3>
+            <p><strong>Không bao giờ chia sẻ mã xác minh 6 chữ số</strong> của Apple cho bất kỳ ai, kể cả người tự nhận là nhân viên Apple, cửa hàng sửa chữa hay người bán dịch vụ cài đặt ứng dụng từ xa.</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-card glass-panel">
+        <p class="footer-title">iPhone Toolkit Việt Nam</p>
+        <p class="footer-copy">Ứng dụng web tĩnh (PWA) chạy hoàn toàn trên trình duyệt, không thu thập dữ liệu cá nhân, không yêu cầu khóa API và hoạt động ngoại tuyến sau lần tải đầu tiên.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal chi tiết công cụ -->
+  <div
+    id="tool-modal"
+    class="modal-backdrop"
+    data-feature="detail"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Chi tiết công cụ"
+    hidden
+  >
+    <div class="modal-panel glass-panel" role="document">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span id="modal-category" class="badge badge-cyan">Nhóm</span>
+          <h2 id="modal-title" class="modal-title">Tên công cụ</h2>
+        </div>
+        <button
+          type="button"
+          id="modal-close-btn"
+          class="icon-btn modal-close-btn"
+          aria-label="Đóng cửa sổ chi tiết công cụ"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="modal-body" class="modal-body"></div>
+
+      <div class="modal-footer">
+        <div id="modal-links" class="modal-links"></div>
+        <button type="button" id="modal-footer-close" class="btn btn-ghost" aria-label="Đóng chi tiết công cụ">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="iPhone Toolkit Việt Nam">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#091224"/>
+      <stop offset="50%" stop-color="#0f1f3d"/>
+      <stop offset="100%" stop-color="#083344"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="8"/>
+  <rect x="156" y="76" width="200" height="360" rx="40" fill="#0b1528" stroke="url(#accent)" stroke-width="14"/>
+  <rect x="218" y="102" width="76" height="14" rx="7" fill="#1e293b"/>
+  <path d="M256 162 L316 188 V246 C316 290 289 326 256 342 C223 326 196 290 196 246 V188 Z" fill="url(#shield)" fill-opacity="0.22" stroke="url(#shield)" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M232 250 L249 267 L284 228" fill="none" stroke="#67e8f9" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="220" y="404" width="72" height="8" rx="4" fill="#38bdf8" fill-opacity="0.7"/>
+</svg>
