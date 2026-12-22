@@ -16,6 +16,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
   <link rel="stylesheet" href="./assets/style.css">
+  <link rel="stylesheet" href="./assets/scroll.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
@@ -65,6 +66,29 @@
     </div>
   </header>
 
+  <section class="showcase" aria-label="Giới thiệu iPhone Toolkit">
+    <div class="count-row blur-in">
+      <div class="count-box"><b data-count="56">0</b><span>công cụ mã nguồn mở</span></div>
+      <div class="count-box"><b data-count="8">0</b><span>nhóm công cụ</span></div>
+      <div class="count-box"><b data-count="47">0</b><span>mục có iOS tối thiểu kèm nguồn</span></div>
+    </div>
+    <div class="stack-wrap">
+      <article class="stack-card blur-in"><h3>Tìm không dấu</h3><p>Gõ “gia lap” vẫn ra đúng công cụ giả lập, lọc theo iOS của máy bạn.</p></article>
+      <article class="stack-card blur-in"><h3>Yêu thích + so sánh 3</h3><p>Lưu công cụ hay dùng, đặt tối đa 3 công cụ cạnh nhau để đối chiếu.</p></article>
+      <article class="stack-card blur-in"><h3>Nguồn rõ ràng</h3><p>Mỗi mục kèm link GitHub chính thức, giấy phép, rủi ro và ngày kiểm chứng. Chưa xác minh thì ghi rõ chưa xác minh.</p></article>
+      <article class="stack-card blur-in"><h3>Không IPA lậu</h3><p>Chỉ mã nguồn mở chính thức, hướng dẫn tự ký bằng Apple ID của bạn.</p></article>
+    </div>
+    <div class="tilt-gallery">
+      <figure class="mask-reveal"><img src="./docs/demo/desktop-1200-demo.png" alt="Giao diện iPhone Toolkit trên máy tính" loading="lazy"><figcaption>Bản desktop — 56 công cụ</figcaption></figure>
+      <figure class="mask-reveal"><img src="./docs/demo/mobile-390-demo.png" alt="Giao diện iPhone Toolkit trên điện thoại" loading="lazy"><figcaption>Bản điện thoại 390px</figcaption></figure>
+    </div>
+    <div class="snap-story blur-in" aria-label="Câu chuyện sử dụng">
+      <article><b>01</b><p>Mở web, không cần cài app.</p></article>
+      <article><b>02</b><p>Tìm công cụ, lọc iOS và iPhone 11.</p></article>
+      <article><b>03</b><p>Đọc nguồn, giấy phép, rủi ro rồi mới cài.</p></article>
+      <article><b>04</b><p>Tự ký an toàn, ký lại khoảng 7 ngày.</p></article>
+    </div>
+  </section>
   <main id="main-content" class="container main-stack" tabindex="-1">
     <!-- Thống kê dữ liệu -->
     <section id="stats-bar" class="stats-grid" data-feature="stats" aria-label="Thống kê trạng thái công cụ">
@@ -485,5 +509,6 @@
   </div>
 
   <script src="./assets/app.js" defer></script>
+  <script src="./assets/scroll.js" defer></script>
 </body>
 </html>
