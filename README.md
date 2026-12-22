@@ -2,6 +2,20 @@
 
 **iPhone Toolkit Việt Nam** là danh mục tổng hợp các công cụ iPhone mã nguồn mở chính thức đi kèm hệ thống tài liệu hướng dẫn bằng tiếng Việt. Dự án giúp người dùng Việt Nam dễ dàng tìm kiếm phần mềm hợp pháp, minh bạch giấy phép và tìm hiểu cách sideload ứng dụng an toàn bằng chính tài khoản Apple ID cá nhân của mình.
 
+> 📱 **56 công cụ · 8 nhóm · tiếng Việt** — tìm không dấu, lọc theo iOS của máy,
+> yêu thích, so sánh 3 công cụ cạnh nhau, kèm hướng dẫn sideload an toàn.
+> Dữ liệu chưa có nguồn chính thức thì ghi **"Chưa rõ"**, không đoán.
+
+## Dùng thử trong 1 phút 🚀
+
+1. Mở trang Toolkit trên Safari (bản web) hoặc chạy local theo mục *Cách chạy local* bên dưới.
+2. Gõ thử `gia lap` (không dấu) → chọn **iOS của máy bạn** để lọc đúng máy.
+3. Bấm vào một công cụ xem link chính thức/giấy phép/rủi ro; bấm tim để lưu **Yêu thích**.
+4. Chọn tối đa **3 công cụ** để **So sánh** cạnh nhau trước khi quyết định cài.
+5. **Cài như app:** Safari → **Chia sẻ → Thêm vào MH chính** (PWA, dùng offline phần danh mục).
+
+Muốn quay video giới thiệu? Kịch bản sẵn 30–45 giây: [docs/TIKTOK.md](docs/TIKTOK.md).
+
 ## Tính năng và phạm vi dự án
 
 Ở mức phạm vi nội dung và dữ liệu, dự án tập trung vào các phần sau (cách trình bày giao diện cụ thể có thể thay đổi tùy theo bản triển khai thực tế):
@@ -78,6 +92,14 @@ Khi cài đặt ứng dụng ngoài App Store (sideload), hãy luôn tuân thủ
 - **Trách nhiệm sử dụng:** Luôn kiểm tra kỹ kho mã nguồn và trang phát hành chính thức của từng công cụ trước khi cài đặt. Người dùng tự chịu trách nhiệm với mọi thao tác thực hiện trên thiết bị của mình.
 
 Xem hướng dẫn chi tiết tại [docs/sideload-an-toan.md](docs/sideload-an-toan.md).
+
+## Câu hỏi thường gặp
+
+- **Toolkit có cài app hộ không?** Không — đây là danh mục tra cứu + hướng dẫn; bạn tự cài từ link chính thức của từng công cụ.
+- **Sao nhiều mục ghi "Chưa rõ" iPhone 11/iOS?** Vì tác giả gốc chưa công bố nguồn chính thức; dự án không suy đoán, mục nào có nguồn đều ghi URL + ngày kiểm.
+- **Sideload có mất bảo hành/khóa máy không?** Ký bằng Apple ID của chính bạn là đường chính thức cho nhà phát triển; tránh IPA bẻ khóa/chứng chỉ dùng chung. Ký miễn phí thường ~7 ngày ký lại, tối đa 3 app.
+- **Dùng offline được không?** Có, phần danh mục PWA đã precache; link tải công cụ vẫn cần mạng.
+- **Đã test trên iPhone thật chưa?** Chưa đầy đủ — mới đo Chromium headless 390px, xem mục *Trạng thái dữ liệu & PWA* cuối trang.
 
 ## Giấy phép
 
