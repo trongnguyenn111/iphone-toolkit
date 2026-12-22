@@ -10,14 +10,14 @@
       "description_vi": "Kho ứng dụng thay thế dành cho các thiết bị iOS chưa jailbreak.",
       "github_url": "https://github.com/altstoreio/AltStore",
       "homepage": "https://altstore.io",
-      "ios_min": null,
+      "ios_min": "17.4",
       "iphone11": null,
       "license": "AGPL-3.0",
       "last_updated": "2026-12-21",
       "install_method_vi": "Xem hướng dẫn cài chính thức trong repo/homepage: cài đặt AltServer trên máy tính để đưa AltStore lên thiết bị iOS bằng Apple ID của chính mình.",
       "risk_vi": "Chữ ký bằng Apple ID miễn phí hết hạn sau 7 ngày và giới hạn tối đa 3 ứng dụng hoạt động; chỉ dùng Apple ID của chính mình.",
       "verified": true,
-      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. ios_min chưa xác minh: README/trang chính thức không ghi rõ yêu cầu iOS tối thiểu (kiểm 2026-12-22), giữ null, không đoán."
+      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. Nguồn ios_min: GitHub Release chính thức mới nhất AltStore Classic 2.3 ghi \"Raised minimum iOS version to 17.4\" (https://github.com/altstoreio/AltStore/releases/tag/v2.3, kiểm 2026-12-22; lưu ý README nhánh master cũ hơn còn ghi iOS 14.0)."
     },
     {
       "id": "sidestore",
@@ -74,14 +74,14 @@
       "description_vi": "Trình quản lý và cài đặt ứng dụng miễn phí trực tiếp trên thiết bị iOS/iPadOS, sử dụng chứng chỉ thuộc chương trình Apple Developer Program.",
       "github_url": "https://github.com/claration/feather",
       "homepage": null,
-      "ios_min": null,
+      "ios_min": "16.0",
       "iphone11": null,
       "license": "GPL-3.0",
       "last_updated": "2026-12-21",
       "install_method_vi": "Sideload IPA chính thức từ GitHub Releases hoặc tự biên dịch từ mã nguồn, ký bằng chứng chỉ Apple Developer Program của chính mình theo hướng dẫn trong repo.",
       "risk_vi": "Tuyệt đối không sử dụng chứng chỉ dùng chung hoặc chứng chỉ doanh nghiệp trôi nổi để tránh bị thu hồi và rủi ro bảo mật; chỉ dùng chứng chỉ Apple Developer của chính mình.",
       "verified": true,
-      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. Ghi chú: full_name hiện tại claration/feather (redirect từ khcrysalis/Feather). ios_min chưa xác minh: README/trang chính thức không ghi rõ yêu cầu iOS tối thiểu (kiểm 2026-12-22), giữ null, không đoán."
+      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. Ghi chú: full_name hiện tại claration/feather (redirect từ khcrysalis/Feather). Nguồn ios_min: tệp dự án Xcode chính thức Feather.xcodeproj/project.pbxproj nhánh main khai báo IPHONEOS_DEPLOYMENT_TARGET = 16.0 cho bản Debug/Release (https://raw.githubusercontent.com/claration/feather/main/Feather.xcodeproj/project.pbxproj, kiểm 2026-12-22)."
     },
     {
       "id": "iloader",
@@ -218,14 +218,14 @@
       "description_vi": "Bộ công cụ cấu hình hệ thống MobileGestalt, Apple Intelligence và eSIM cho iOS/iPadOS hỗ trợ song ngữ Anh - Trung, có cơ chế gia cố hạn chế lỗi treo táo (bootloop).",
       "github_url": "https://github.com/Kianuni/Erosion-CN",
       "homepage": null,
-      "ios_min": null,
+      "ios_min": "26.0",
       "iphone11": null,
       "license": "GPL-3.0",
       "last_updated": "2026-12-21",
       "install_method_vi": "Sideload IPA chính thức từ GitHub Releases bằng AltStore hoặc SideStore với Apple ID của chính mình theo hướng dẫn trong repo.",
       "risk_vi": "Dù có cơ chế hạn chế bootloop, việc sửa đổi MobileGestalt/cấu hình hệ thống vẫn tiềm ẩn rủi ro lỗi máy nếu sai phiên bản; bắt buộc sao lưu dữ liệu trước và tuân thủ hướng dẫn khôi phục của repo.",
       "verified": true,
-      "source_note": "Kiểm chứng qua github_search_api ngày 2026-12-21. ios_min chưa xác minh: README/trang chính thức không ghi rõ yêu cầu iOS tối thiểu (kiểm 2026-12-22), giữ null, không đoán."
+      "source_note": "Kiểm chứng qua github_search_api ngày 2026-12-21. Nguồn ios_min: README chính thức Kianuni/Erosion-CN (https://github.com/Kianuni/Erosion-CN) và tệp nguồn chính thức apps.json bản 1.0.11 (https://raw.githubusercontent.com/Kianuni/Erosion-CN/main/apps.json) ghi minOSVersion 26.0 — hỗ trợ một phần iOS/iPadOS 26.0–26.7.2, hỗ trợ đầy đủ 27.0–27.2.1 & 27.3 beta 1 (27.3 beta 2+ đã bị Apple vá worse_query; kiểm 2026-12-22)."
     },
     {
       "id": "delta",
@@ -362,14 +362,14 @@
       "description_vi": "Ứng dụng client LLM gốc viết bằng Swift cho iOS và Apple Watch (không phải trình giả lập game), hỗ trợ chạy mô hình GGUF ngoại tuyến qua llama.cpp hoặc kết nối OpenAI, Claude, Gemini. Tích hợp RAG cục bộ, công cụ MCP, Siri Shortcuts và đồng bộ đa thiết bị.",
       "github_url": "https://github.com/Eric-Terminal/ETOS-LLM-Studio",
       "homepage": null,
-      "ios_min": null,
+      "ios_min": "17.0",
       "iphone11": null,
       "license": "GPL-3.0",
       "last_updated": "2026-12-21",
       "install_method_vi": "Xem hướng dẫn cài chính thức trong repo để tự biên dịch bằng Xcode hoặc cài bản phát hành chính thức từ tác giả bằng tài khoản Apple ID của chính mình.",
       "risk_vi": "Cần tự bảo mật khóa API khi kết nối dịch vụ AI đám mây, kiểm tra quyền riêng tư khi đồng bộ dữ liệu và tự sao lưu tài liệu RAG; chạy mô hình GGUF cục bộ tốn nhiều bộ nhớ và pin.",
       "verified": true,
-      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. Ghi chú: Task xếp emulator nhưng repo chính thức là LLM client iOS/Apple Watch (có Linux local theo README phụ); xếp productivity để không gây hiểu lầm là giả lập game. ios_min chưa xác minh: README/trang chính thức không ghi rõ yêu cầu iOS tối thiểu (kiểm 2026-12-22), giữ null, không đoán."
+      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. Ghi chú: Task xếp emulator nhưng repo chính thức là LLM client iOS/Apple Watch (có Linux local theo README phụ); xếp productivity để không gây hiểu lầm là giả lập game. Nguồn ios_min: tệp dự án Xcode chính thức ETOS LLM Studio/ETOS LLM Studio.xcodeproj/project.pbxproj nhánh main khai báo IPHONEOS_DEPLOYMENT_TARGET = 17.0 cho target ứng dụng iOS chính com.ericterminal.els bản Debug/Release (https://raw.githubusercontent.com/Eric-Terminal/ETOS-LLM-Studio/main/ETOS%20LLM%20Studio/ETOS%20LLM%20Studio.xcodeproj/project.pbxproj, kiểm 2026-12-22)."
     },
     {
       "id": "coda",
@@ -394,14 +394,14 @@
       "description_vi": "Ứng dụng xem anime trực tuyến dựa trên bộ quy tắc thu thập tùy chỉnh, hỗ trợ bình luận chạy ngang (danmaku) và nâng cấp độ phân giải thời gian thực.",
       "github_url": "https://github.com/Predidit/Kazumi",
       "homepage": "https://kazumi.app",
-      "ios_min": null,
+      "ios_min": "13.0",
       "iphone11": null,
       "license": "GPL-3.0",
       "last_updated": "2026-12-21",
       "install_method_vi": "Xem hướng dẫn cài chính thức trong repo/homepage hoặc sideload IPA chính thức từ GitHub Releases bằng AltStore/SideStore với Apple ID của chính mình.",
       "risk_vi": "Hoạt động phụ thuộc vào quy tắc và nguồn phát bên thứ ba nên có thể gián đoạn bất cứ lúc nào; người dùng cần tự kiểm chứng nguồn, tôn trọng bản quyền và điều khoản dịch vụ.",
       "verified": true,
-      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. ios_min chưa xác minh: README/trang chính thức không ghi rõ yêu cầu iOS tối thiểu (kiểm 2026-12-22), giữ null, không đoán."
+      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. Nguồn ios_min: README chính thức Predidit/Kazumi ghi \"iOS 13 及以上\" (https://github.com/Predidit/Kazumi), khớp với ios/Runner.xcodeproj/project.pbxproj (IPHONEOS_DEPLOYMENT_TARGET = 13.0; kiểm 2026-12-22)."
     },
     {
       "id": "animeko",
@@ -410,14 +410,14 @@
       "description_vi": "Nền tảng tìm kiếm, theo dõi và xem anime có bình luận danmaku phát triển bằng Kotlin/Compose Multiplatform, hỗ trợ đồng bộ bộ sưu tập Bangumi, lưu đệm ngoại tuyến, BitTorrent và lọc bình luận đám mây.",
       "github_url": "https://github.com/open-ani/animeko",
       "homepage": "https://animeko.org",
-      "ios_min": null,
+      "ios_min": "16.0",
       "iphone11": null,
       "license": "AGPL-3.0",
       "last_updated": "2026-12-21",
       "install_method_vi": "Xem hướng dẫn cài chính thức trong repo/homepage để tải bản phát hành chính thức hoặc sideload IPA chính thức bằng Apple ID của chính mình.",
       "risk_vi": "Phụ thuộc vào nguồn dữ liệu bên thứ ba và kết nối ngang hàng BitTorrent; cần chú ý quyền riêng tư mạng, tôn trọng bản quyền nội dung và điều khoản dịch vụ liên quan.",
       "verified": true,
-      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. ios_min chưa xác minh: README/trang chính thức không ghi rõ yêu cầu iOS tối thiểu (kiểm 2026-12-22), giữ null, không đoán."
+      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. Nguồn ios_min: tệp cấu hình iOS chính thức app/ios/Podfile (platform :ios, '16.0') và app/ios/Animeko.xcodeproj/project.pbxproj (IPHONEOS_DEPLOYMENT_TARGET = 16.0 cho target org.animeko.animeko) trên nhánh main (https://raw.githubusercontent.com/open-ani/animeko/main/app/ios/Podfile, kiểm 2026-12-22)."
     },
     {
       "id": "netnewswire",
@@ -458,14 +458,14 @@
       "description_vi": "Ứng dụng đọc truyện tranh (manga) dành cho iOS, iPadOS và macOS.",
       "github_url": "https://github.com/Aidoku/Aidoku",
       "homepage": "https://aidoku.app",
-      "ios_min": null,
+      "ios_min": "15.0",
       "iphone11": null,
       "license": "GPL-3.0",
       "last_updated": "2026-12-21",
       "install_method_vi": "Xem hướng dẫn cài chính thức trong repo/homepage hoặc sideload IPA chính thức từ GitHub Releases bằng AltStore/SideStore với Apple ID của chính mình.",
       "risk_vi": "Ứng dụng phụ thuộc vào các nguồn mở rộng bên thứ ba do người dùng tự thêm; cần kiểm chứng độ tin cậy của nguồn và tôn trọng bản quyền tác phẩm cũng như điều khoản dịch vụ.",
       "verified": true,
-      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. ios_min chưa xác minh: README/trang chính thức không ghi rõ yêu cầu iOS tối thiểu (kiểm 2026-12-22), giữ null, không đoán."
+      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. Nguồn ios_min: nguồn AltStore chính thức Aidoku/Aidoku nhánh altstore apps.json (dẫn từ README) ghi minOSVersion 15.0 cho bản 0.9.1 (https://raw.githubusercontent.com/Aidoku/Aidoku/altstore/apps.json), khớp với Aidoku.xcodeproj/project.pbxproj (IPHONEOS_DEPLOYMENT_TARGET = 15.0; kiểm 2026-12-22)."
     },
     {
       "id": "ente",
@@ -490,14 +490,14 @@
       "description_vi": "Trình quản lý tải xuống đa nền tảng tốc độ cao viết bằng Golang và Flutter, hỗ trợ HTTP, BitTorrent, Magnet, HLS (m3u8), FTP và ed2k.",
       "github_url": "https://github.com/GopeedLab/gopeed",
       "homepage": "https://gopeed.com",
-      "ios_min": null,
+      "ios_min": "14.0",
       "iphone11": null,
       "license": "GPL-3.0",
       "last_updated": "2026-12-21",
       "install_method_vi": "Xem hướng dẫn cài chính thức trong repo/homepage hoặc sideload IPA chính thức từ GitHub Releases bằng AltStore/SideStore với Apple ID của chính mình.",
       "risk_vi": "Chỉ tải các tệp có nguồn gốc rõ ràng và bản quyền hợp pháp; lưu ý quyền riêng tư địa chỉ IP khi tải qua mạng ngang hàng BitTorrent/ed2k và tự sao lưu tệp đã tải.",
       "verified": true,
-      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. ios_min chưa xác minh: README/trang chính thức không ghi rõ yêu cầu iOS tối thiểu (kiểm 2026-12-22), giữ null, không đoán."
+      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. Nguồn ios_min: tệp cấu hình iOS chính thức ui/flutter/ios/Podfile (platform :ios, '14.0') và ui/flutter/ios/Runner.xcodeproj/project.pbxproj (IPHONEOS_DEPLOYMENT_TARGET = 14.0 cho ứng dụng chính; riêng LiveActivityExtension yêu cầu 16.2) trên nhánh main (https://raw.githubusercontent.com/GopeedLab/gopeed/main/ui/flutter/ios/Podfile, kiểm 2026-12-22)."
     },
     {
       "id": "rustdesk",
@@ -586,14 +586,14 @@
       "description_vi": "Ứng dụng mã nguồn mở theo dõi tập gym và thể hình cho iPhone cùng Apple Watch, hỗ trợ lập lịch tập, ghi nhật ký, theo dõi nhóm cơ và nhập dữ liệu từ Strong/Hevy/FitNotes. Có thể dùng độc lập trên điện thoại hoặc tự host.",
       "github_url": "https://github.com/DuarteSantos8/openGym",
       "homepage": "https://opengym.ch",
-      "ios_min": null,
+      "ios_min": "15.5",
       "iphone11": null,
       "license": "AGPL-3.0",
       "last_updated": "2026-12-21",
       "install_method_vi": "Tải từ App Store chính thức (theo mô tả repo cho iPhone và Apple Watch) hoặc tự triển khai self-host theo hướng dẫn trong repo/homepage.",
       "risk_vi": "Dữ liệu lịch sử tập luyện lưu trên máy hoặc máy chủ tự host cần được tự sao lưu định kỳ; kiểm tra cấu hình bảo mật và quyền riêng tư nếu mở máy chủ self-host ra Internet.",
       "verified": true,
-      "source_note": "Kiểm chứng qua github_search_api ngày 2026-12-21. ios_min chưa xác minh: README/trang chính thức không ghi rõ yêu cầu iOS tối thiểu (kiểm 2026-12-22), giữ null, không đoán."
+      "source_note": "Kiểm chứng qua github_search_api ngày 2026-12-21. Nguồn ios_min: trang App Store chính thức gắn trong README DuarteSantos8/openGym (\"openGym: Workout Tracker\", seller Duarte Lavouras Reis Santos, id 6822275400, v1.4.7) công bố minimumOsVersion 15.5 (https://apps.apple.com/app/id6822275400), khớp với release v1.4.3 ghi hỗ trợ từ iOS 15.5 (https://github.com/DuarteSantos8/openGym/releases/tag/v1.4.3, kiểm 2026-12-22)."
     },
     {
       "id": "joplin",
@@ -730,14 +730,14 @@
       "description_vi": "Công cụ giúp chuyển đổi nhanh trang web hoặc dự án HTML, Vue, React thành ứng dụng máy tính và di động gọn nhẹ (dưới 5 MB) chỉ trong vài phút.",
       "github_url": "https://github.com/Sjj1024/PakePlus-iOS",
       "homepage": "https://pakeplus.com",
-      "ios_min": null,
+      "ios_min": "15.6",
       "iphone11": null,
       "license": "MIT",
       "last_updated": "2026-12-21",
       "install_method_vi": "Xem hướng dẫn cài chính thức trong repo/homepage để đóng gói ứng dụng trên máy tính/CI, sau đó tự ký và cài IPA bằng Apple ID hoặc chứng chỉ của chính mình.",
       "risk_vi": "Bảo mật kỹ token GitHub/thông tin ký ứng dụng khi dùng quy trình build đám mây; ứng dụng đóng gói từ web phụ thuộc vào trang đích bên thứ ba và chịu giới hạn 7 ngày nếu ký bằng Apple ID miễn phí.",
       "verified": true,
-      "source_note": "Kiểm chứng qua github_search_api ngày 2026-12-21. ios_min chưa xác minh: README/trang chính thức không ghi rõ yêu cầu iOS tối thiểu (kiểm 2026-12-22), giữ null, không đoán."
+      "source_note": "Kiểm chứng qua github_search_api ngày 2026-12-21. Nguồn ios_min: tệp dự án Xcode mẫu PakePlus.xcodeproj/project.pbxproj nhánh main khai báo IPHONEOS_DEPLOYMENT_TARGET = 15.6 cho gói ứng dụng iOS đầu ra com.xiaoshen.pakeplus.ios bản Debug/Release (https://raw.githubusercontent.com/Sjj1024/PakePlus-iOS/main/PakePlus.xcodeproj/project.pbxproj, kiểm 2026-12-22)."
     },
     {
       "id": "xtool",
@@ -810,14 +810,14 @@
       "description_vi": "Công cụ tùy biến hệ thống dành cho iOS và tvOS hoạt động dựa trên cơ chế KFD và MDC.",
       "github_url": "https://github.com/straight-tamago/misaka",
       "homepage": null,
-      "ios_min": null,
+      "ios_min": "15.0",
       "iphone11": null,
       "license": "MIT",
       "last_updated": "2026-12-20",
       "install_method_vi": "Sideload IPA chính thức từ GitHub Releases bằng AltStore hoặc SideStore với Apple ID của chính mình theo hướng dẫn trong repo.",
       "risk_vi": "Các bản tinh chỉnh hệ thống qua KFD/MDC hoặc MobileGestalt có thể gây xung đột, lỗi giao diện hoặc bootloop nếu không đúng phiên bản hỗ trợ; bắt buộc sao lưu dữ liệu trước và khôi phục theo hướng dẫn repo.",
       "verified": true,
-      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. Ghi chú: Thêm thay Scriptable: Scriptable không có repo OSS chính thức (simonbs/Scriptable 404, GitHub search rỗng; app App Store đóng). ios_min chưa xác minh: README/trang chính thức không ghi rõ yêu cầu iOS tối thiểu (kiểm 2026-12-22), giữ null, không đoán."
+      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. Ghi chú: Thêm thay Scriptable: Scriptable không có repo OSS chính thức (simonbs/Scriptable 404, GitHub search rỗng; app App Store đóng). Nguồn ios_min: README chính thức straight-tamago/misaka mục Versions Supported liệt kê hỗ trợ từ iOS 15.0 (MDC/KFD trên 15.0–16.6.1; 17.0+ chỉ hỗ trợ PiP tweaks; https://github.com/straight-tamago/misaka), khớp với release 8.2.0 (kiểm 2026-12-22)."
     }
   ]
 }

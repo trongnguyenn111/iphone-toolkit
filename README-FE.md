@@ -42,9 +42,9 @@ iphone-toolkit/
 
 ## 4. Tính năng chính (`data-feature`)
 
-- `stats`: Thống kê số công cụ đang hiển thị / tổng số, số công cụ đã xác minh và nguồn dữ liệu (thật / mẫu).
-- `search`: Tìm kiếm tức thì theo tên, mô tả hoặc nhóm công cụ (hỗ trợ cả tiếng Việt có dấu và không dấu).
-- `filter-category` & `filter-license`: Lọc theo nhóm công cụ và giấy phép mã nguồn (tự động sinh từ dữ liệu).
+- `stats` & `results-count`: Thống kê tổng quan (`#stats-bar`) và thanh đếm kết quả hiển thị ngay trên lưới công cụ (`#results-bar`), tách rõ số công cụ đạt iOS tối thiểu có nguồn và số công cụ chưa xác minh `ios_min`.
+- `search`: Tìm kiếm tức thì theo tên, mã định danh, mô tả, nhóm, giấy phép và cách cài đặt (hỗ trợ đầy đủ tiếng Việt có dấu, không dấu và chuẩn hóa dấu câu — ví dụ gõ `gia lap` ra `giả lập`, `a shell` ra `a-Shell`).
+- `filter-category`, `filter-ios` & `filter-license`: Lọc theo nhóm công cụ, phiên bản iOS tối thiểu của máy người dùng (giữ lại các mục chưa rõ `ios_min` kèm nhãn `? iOS chưa xác minh`) và giấy phép mã nguồn.
 - `filter-iphone11`: Lọc nhanh các công cụ có hỗ trợ iPhone 11 (xử lý cả kiểu `boolean` lẫn chuỗi mô tả).
 - `sort`: Sắp xếp theo Tên A → Z, Cập nhật mới nhất hoặc Cập nhật cũ nhất.
 - `detail`: Cửa sổ chi tiết (modal) hiển thị đầy đủ mọi trường dữ liệu, chỉ mở liên kết `http`/`https` với `rel="noopener"`, đóng bằng nút / phím `Esc` / vùng nền và hỗ trợ khóa vùng tiêu điểm (focus trap).

@@ -122,10 +122,20 @@
   function foldVietnamese(text) {
     if (!text) return '';
     return String(text)
-      .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd')
+      .replace(/[đĐ]/g, 'd')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function foldVietnameseClean(text) {
+    const folded = foldVietnamese(text);
+    if (!folded) return '';
+    return folded
+      .replace(/[^a-z0-9]+/g, ' ')
+      .replace(/\s+/g, ' ')
       .trim();
   }
 
@@ -282,8 +292,9 @@
     const updatedTs = parseTimestamp(last_updated);
     const categoryDisplay = categoryLabel(category);
 
-    const searchHaystackRaw = `${name} ${category} ${categoryDisplay} ${description_vi}`.toLowerCase();
+    const searchHaystackRaw = `${name} ${id} ${category} ${categoryDisplay} ${description_vi} ${license} ${install_method_vi}`.toLowerCase();
     const searchHaystackFolded = foldVietnamese(searchHaystackRaw);
+    const searchHaystackClean = foldVietnameseClean(searchHaystackRaw);
 
     return {
       id,
@@ -304,7 +315,8 @@
       _iosMinTuple: iosMinTuple,
       _updatedTs: updatedTs,
       _searchRaw: searchHaystackRaw,
-      _searchFolded: searchHaystackFolded
+      _searchFolded: searchHaystackFolded,
+      _searchClean: searchHaystackClean
     };
   }
 
@@ -372,10 +384,15 @@
     dom.searchInput = document.getElementById('search-input');
     dom.clearSearchBtn = document.getElementById('clear-search-btn');
     dom.filterCategory = document.getElementById('filter-category');
+    dom.filterIos = document.getElementById('filter-ios');
     dom.filterLicense = document.getElementById('filter-license');
     dom.sortSelect = document.getElementById('sort-select');
     dom.filterIphone11 = document.getElementById('filter-iphone11');
     dom.resetFiltersBtn = document.getElementById('reset-filters-btn');
+
+    dom.resultsBar = document.getElementById('results-bar');
+    dom.resultsSummary = document.getElementById('results-summary');
+    dom.resultsIosNote = document.getElementById('results-ios-note');
 
     dom.toolsGrid = document.getElementById('tools-grid');
     dom.emptyState = document.getElementById('empty-state');
@@ -451,7 +468,10 @@
     const rawQuery = dom.searchInput.value.trim();
     const queryLower = rawQuery.toLowerCase();
     const queryFolded = foldVietnamese(rawQuery);
+    const queryClean = foldVietnameseClean(rawQuery);
     const selectedCategory = dom.filterCategory.value;
+    const selectedIos = dom.filterIos ? dom.filterIos.value : '';
+    const userIosTuple = parseIosVersion(selectedIos);
     const selectedLicense = dom.filterLicense.value;
     const onlyIphone11 = dom.filterIphone11.checked;
     const sortBy = dom.sortSelect.value;
@@ -462,9 +482,13 @@
       if (rawQuery) {
         const matchesRaw = tool._searchRaw.includes(queryLower);
         const matchesFolded = queryFolded ? tool._searchFolded.includes(queryFolded) : false;
-        if (!matchesRaw && !matchesFolded) return false;
+        const matchesClean = queryClean ? tool._searchClean.includes(queryClean) : false;
+        if (!matchesRaw && !matchesFolded && !matchesClean) return false;
       }
       if (selectedCategory && tool.category !== selectedCategory) {
+        return false;
+      }
+      if (userIosTuple && tool._iosMinTuple && compareVersions(userIosTuple, tool._iosMinTuple) < 0) {
         return false;
       }
       if (selectedLicense && shortLicenseLabel(tool.license) !== selectedLicense) {
@@ -495,7 +519,51 @@
 
     state.filteredTools = filtered;
     renderStats();
-    renderToolCards();
+    renderResultsSummary({
+      rawQuery,
+      selectedCategory,
+      selectedIos,
+      userIosTuple,
+      selectedLicense,
+      onlyIphone11
+    });
+    renderToolCards(selectedIos, userIosTuple);
+  }
+
+  function renderResultsSummary(ctx) {
+    if (!dom.resultsSummary) return;
+
+    const total = state.tools.length;
+    const shown = state.filteredTools.length;
+    const unknownIosShown = state.filteredTools.filter((t) => !t._iosMinTuple).length;
+    const knownIosShown = shown - unknownIosShown;
+    const hasFilter = Boolean(
+      ctx.rawQuery || ctx.selectedCategory || ctx.userIosTuple || ctx.selectedLicense || ctx.onlyIphone11
+    );
+
+    if (ctx.userIosTuple) {
+      dom.resultsSummary.textContent =
+        `Hiển thị ${shown} / ${total} công cụ cho iOS ${ctx.selectedIos} (${knownIosShown} đạt iOS tối thiểu có nguồn, ${unknownIosShown} chưa xác minh ios_min).`;
+      if (dom.resultsIosNote) {
+        dom.resultsIosNote.textContent =
+          'Công cụ chưa rõ ios_min vẫn được giữ lại kèm nhãn "iOS chưa xác minh".';
+        dom.resultsIosNote.hidden = false;
+      }
+      return;
+    }
+
+    if (dom.resultsIosNote) {
+      dom.resultsIosNote.hidden = true;
+    }
+
+    if (hasFilter) {
+      const queryPart = ctx.rawQuery ? ` khớp "${ctx.rawQuery}"` : '';
+      dom.resultsSummary.textContent =
+        `Tìm thấy ${shown} / ${total} công cụ${queryPart} (${knownIosShown} có nguồn iOS tối thiểu, ${unknownIosShown} chưa xác minh).`;
+    } else {
+      dom.resultsSummary.textContent =
+        `Đang hiển thị ${shown} / ${total} công cụ (${knownIosShown} có nguồn iOS tối thiểu, ${unknownIosShown} chưa xác minh).`;
+    }
   }
 
   function renderStats() {
@@ -521,11 +589,11 @@
   }
 
   function getIosDisplayLabel(tool) {
-    if (!tool._iosMinTuple) return 'Chưa rõ';
+    if (!tool._iosMinTuple) return 'Chưa xác minh';
     return `iOS ${tool.ios_min}+`;
   }
 
-  function renderToolCards() {
+  function renderToolCards(selectedIos, userIosTuple) {
     if (state.filteredTools.length === 0) {
       dom.toolsGrid.innerHTML = '';
       dom.toolsGrid.hidden = true;
@@ -542,7 +610,15 @@
           ? '<span class="badge badge-verified">✓ Đã xác minh</span>'
           : '<span class="badge badge-unverified">Chưa xác minh</span>';
 
+        let iosStatusBadge = '';
+        if (!tool._iosMinTuple) {
+          iosStatusBadge = '<span class="badge badge-ios-unknown">? iOS chưa xác minh</span>';
+        } else if (userIosTuple) {
+          iosStatusBadge = `<span class="badge badge-ios-ok">✓ Chạy được iOS ${escapeHtml(selectedIos)}</span>`;
+        }
+
         const iosLabel = getIosDisplayLabel(tool);
+        const iosChipClass = tool._iosMinTuple ? 'meta-chip' : 'meta-chip meta-chip-unknown';
         const updatedLabel = tool.last_updated || 'Chưa xác minh';
 
         return `
@@ -557,6 +633,7 @@
               <div class="tool-badges">
                 <span class="badge badge-cyan">${escapeHtml(categoryLabel(tool.category))}</span>
                 ${verifiedBadge}
+                ${iosStatusBadge}
               </div>
               <h3 class="tool-name">${escapeHtml(tool.name)}</h3>
               <p class="tool-desc">${escapeHtml(tool.description_vi)}</p>
@@ -564,7 +641,7 @@
 
             <div>
               <ul class="tool-meta-list" aria-label="Thông số tóm tắt">
-                <li class="meta-chip">iOS tối thiểu: <strong>${escapeHtml(iosLabel)}</strong></li>
+                <li class="${iosChipClass}">iOS tối thiểu: <strong>${escapeHtml(iosLabel)}</strong></li>
                 <li class="meta-chip">iPhone 11: <strong>${escapeHtml(tool._iphone11.label)}</strong></li>
                 <li class="meta-chip">Giấy phép: <strong>${escapeHtml(shortLicenseLabel(tool.license))}</strong></li>
               </ul>
@@ -585,6 +662,9 @@
   function resetAllFilters() {
     dom.searchInput.value = '';
     dom.filterCategory.value = '';
+    if (dom.filterIos) {
+      dom.filterIos.value = '';
+    }
     dom.filterLicense.value = '';
     dom.filterIphone11.checked = false;
     dom.sortSelect.value = 'name-asc';
@@ -616,7 +696,7 @@
       ? `${tool.ios_min} (tối thiểu iOS ${formatVersionTuple(tool._iosMinTuple)})`
       : tool.ios_min
         ? `${tool.ios_min} (chưa rõ phiên bản số)`
-        : 'Chưa rõ';
+        : 'Chưa xác minh (chưa có nguồn chính thức)';
 
     const iphone11RawDisplay =
       typeof tool.iphone11 === 'boolean'
@@ -1016,6 +1096,9 @@
     });
 
     dom.filterCategory.addEventListener('change', applyFiltersAndRender);
+    if (dom.filterIos) {
+      dom.filterIos.addEventListener('change', applyFiltersAndRender);
+    }
     dom.filterLicense.addEventListener('change', applyFiltersAndRender);
     dom.sortSelect.addEventListener('change', applyFiltersAndRender);
     dom.filterIphone11.addEventListener('change', applyFiltersAndRender);

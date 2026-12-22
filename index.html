@@ -107,10 +107,10 @@
               id="search-input"
               class="control-input search-input"
               data-feature="search"
-              placeholder="Tìm theo tên, mô tả hoặc nhóm công cụ…"
+              placeholder="Tìm công cụ (VD: gia lap)…"
               autocomplete="off"
               enterkeyhint="search"
-              aria-label="Tìm kiếm công cụ theo tên, mô tả hoặc nhóm"
+              aria-label="Tìm kiếm công cụ theo tên, mô tả hoặc nhóm (hỗ trợ tiếng Việt không dấu)"
             >
             <button type="button" id="clear-search-btn" class="icon-btn clear-btn" hidden aria-label="Xóa từ khóa tìm kiếm">
               ✕
@@ -123,6 +123,27 @@
             <label for="filter-category" class="field-label">Nhóm công cụ</label>
             <select id="filter-category" class="control-select" data-feature="filter-category" aria-label="Lọc theo nhóm công cụ">
               <option value="">Tất cả nhóm</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="filter-ios" class="field-label">iOS của máy bạn</label>
+            <select id="filter-ios" class="control-select" data-feature="filter-ios" aria-label="Lọc theo phiên bản iOS của máy bạn">
+              <option value="">Tất cả phiên bản iOS</option>
+              <option value="13.0">iOS 13.0</option>
+              <option value="14.0">iOS 14.0</option>
+              <option value="14.8">iOS 14.8</option>
+              <option value="15.0">iOS 15.0</option>
+              <option value="15.8">iOS 15.8</option>
+              <option value="16.0">iOS 16.0</option>
+              <option value="16.7">iOS 16.7</option>
+              <option value="17.0">iOS 17.0</option>
+              <option value="17.4">iOS 17.4</option>
+              <option value="17.7">iOS 17.7</option>
+              <option value="18.0">iOS 18.0</option>
+              <option value="18.4">iOS 18.4</option>
+              <option value="26.0">iOS 26.0</option>
+              <option value="27.0">iOS 27.0</option>
             </select>
           </div>
 
@@ -159,6 +180,11 @@
             Đặt lại bộ lọc
           </button>
         </div>
+      </div>
+
+      <div id="results-bar" class="results-bar glass-panel" data-feature="results-count" role="status" aria-live="polite">
+        <p id="results-summary" class="results-summary">Đang nạp danh sách công cụ…</p>
+        <span id="results-ios-note" class="results-note" hidden></span>
       </div>
 
       <div id="tools-grid" class="tools-grid" aria-live="polite"></div>
@@ -221,7 +247,9 @@
             <option value="17.4"></option>
             <option value="17.7"></option>
             <option value="18.0"></option>
-            <option value="18.2"></option>
+            <option value="18.4"></option>
+            <option value="26.0"></option>
+            <option value="27.0"></option>
           </datalist>
         </div>
       </div>
@@ -234,6 +262,7 @@
           <button type="button" class="preset-chip" data-ios-preset="16.7">iOS 16.7</button>
           <button type="button" class="preset-chip is-active" data-ios-preset="17.4">iOS 17.4</button>
           <button type="button" class="preset-chip" data-ios-preset="18.1">iOS 18.1</button>
+          <button type="button" class="preset-chip" data-ios-preset="26.0">iOS 26.0</button>
         </div>
       </div>
 
