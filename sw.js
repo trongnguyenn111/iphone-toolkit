@@ -4,8 +4,8 @@
    - Network-first kèm fallback cache / dữ liệu mẫu cho data/tools.json
    ========================================================================== */
 
-const STATIC_CACHE = 'iphone-toolkit-static-v8';
-const DATA_CACHE = 'iphone-toolkit-data-v8';
+const STATIC_CACHE = 'iphone-toolkit-static-v9';
+const DATA_CACHE = 'iphone-toolkit-data-v9';
 
 const PRECACHE_ASSETS = [
   './',
@@ -13,6 +13,7 @@ const PRECACHE_ASSETS = [
   './assets/style.css',
   './assets/app.js',
   './assets/scroll.css',
+  './assets/liquid.css',
   './assets/scroll.js',
   './manifest.webmanifest',
   './icons/icon.svg',
