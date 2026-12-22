@@ -75,6 +75,30 @@
       isIphone11: false,
       maxIos: null,
       hwNote: ''
+    },
+    'iphone-16e': {
+      label: 'iPhone 16e',
+      isIphone11: false,
+      maxIos: null,
+      hwNote: ''
+    },
+    'iphone-17': {
+      label: 'iPhone 17',
+      isIphone11: false,
+      maxIos: null,
+      hwNote: ''
+    },
+    'iphone-air': {
+      label: 'iPhone Air',
+      isIphone11: false,
+      maxIos: null,
+      hwNote: ''
+    },
+    'iphone-17-pro': {
+      label: 'iPhone 17 Pro / 17 Pro Max',
+      isIphone11: false,
+      maxIos: null,
+      hwNote: ''
     }
   };
 
@@ -517,6 +541,10 @@
     dom.filterFavoritesCard = dom.filterFavorites ? dom.filterFavorites.closest('.checkbox-card-fav') : null;
     dom.favoritesCount = document.getElementById('favorites-count');
     dom.resetFiltersBtn = document.getElementById('reset-filters-btn');
+    dom.shareLinkBtn = document.getElementById('share-link-btn');
+    dom.shareStatus = document.getElementById('share-status');
+    dom.toolsSection = document.getElementById('tools-section');
+    dom.backToFiltersBtn = document.getElementById('back-to-filters-btn');
 
     dom.resultsBar = document.getElementById('results-bar');
     dom.resultsSummary = document.getElementById('results-summary');
@@ -562,6 +590,7 @@
     dom.modalFooterClose = document.getElementById('modal-footer-close');
 
     dom.bgLandmarks = [
+      dom.backToFiltersBtn,
       document.querySelector('.skip-link'),
       dom.sampleBanner,
       document.querySelector('.site-header'),
@@ -652,7 +681,7 @@
             </ul>
 
             <div class="tool-card-footer">
-              <span class="tool-updated">Cập nhật: ${escapeHtml(tool._updatedDisplay)}</span>
+              <span class="tool-updated">Kiểm chứng: ${escapeHtml(tool._updatedDisplay)}</span>
               <div class="tool-card-actions">
                 <button
                   type="button"
@@ -1043,7 +1072,7 @@
       buildRow('Giấy phép', (tool) => escapeHtml(tool.license)),
       buildRow('Cách cài đặt', (tool) => escapeHtml(tool.install_method_vi)),
       buildRow('Rủi ro & lưu ý', (tool) => escapeHtml(tool.risk_vi)),
-      buildRow('Cập nhật lần cuối', (tool) => escapeHtml(tool._updatedDisplay)),
+      buildRow('Ngày kiểm chứng', (tool) => escapeHtml(tool._updatedDisplay)),
       buildRow('Liên kết chính thức', (tool) => {
         const links = [];
         if (tool.github_url) {
@@ -1132,6 +1161,174 @@
       onlyFavorites
     });
     renderToolCards(selectedIos, userIosTuple, onlyFavorites, sortBy);
+    syncUrlState();
+  }
+
+  /* ------------------------------------------------------------------------
+     URL State (chia sẻ link đã lọc) & nút chia sẻ
+     Tham số: q, category, ios, license, ip11=1, fav=1, sort.
+     Giá trị lạ khi khôi phục sẽ bị bỏ qua an toàn.
+     ------------------------------------------------------------------------ */
+
+  let urlSyncTimer = null;
+
+  function buildFilterQueryString() {
+    const params = new URLSearchParams();
+    const q = dom.searchInput.value.trim();
+    if (q) params.set('q', q);
+    if (dom.filterCategory.value) params.set('category', dom.filterCategory.value);
+    if (dom.filterIos && dom.filterIos.value) params.set('ios', dom.filterIos.value);
+    if (dom.filterLicense.value) params.set('license', dom.filterLicense.value);
+    if (dom.filterIphone11.checked) params.set('ip11', '1');
+    if (dom.filterFavorites && dom.filterFavorites.checked) params.set('fav', '1');
+    if (dom.sortSelect.value && dom.sortSelect.value !== 'name-asc') {
+      params.set('sort', dom.sortSelect.value);
+    }
+    return params.toString();
+  }
+
+  function writeUrlState() {
+    const qs = buildFilterQueryString();
+    const next = window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash;
+    const current = window.location.pathname + window.location.search + window.location.hash;
+    if (next !== current) {
+      window.history.replaceState(null, '', next);
+    }
+  }
+
+  function syncUrlState(immediate) {
+    if (urlSyncTimer !== null) {
+      window.clearTimeout(urlSyncTimer);
+      urlSyncTimer = null;
+    }
+    if (immediate) {
+      writeUrlState();
+      return;
+    }
+    urlSyncTimer = window.setTimeout(() => {
+      urlSyncTimer = null;
+      writeUrlState();
+    }, 300);
+  }
+
+  function selectHasValue(selectEl, value) {
+    if (!selectEl || !value) return false;
+    return Array.from(selectEl.options).some((opt) => opt.value === value);
+  }
+
+  function restoreUrlState() {
+    let params;
+    try {
+      params = new URLSearchParams(window.location.search);
+    } catch (_) {
+      return;
+    }
+    const q = params.get('q');
+    if (q) dom.searchInput.value = q.slice(0, 100);
+    const category = params.get('category');
+    if (selectHasValue(dom.filterCategory, category)) dom.filterCategory.value = category;
+    const ios = params.get('ios');
+    if (selectHasValue(dom.filterIos, ios)) dom.filterIos.value = ios;
+    const license = params.get('license');
+    if (selectHasValue(dom.filterLicense, license)) dom.filterLicense.value = license;
+    const ip11 = params.get('ip11');
+    if (ip11 === '1' || ip11 === 'true') dom.filterIphone11.checked = true;
+    const fav = params.get('fav');
+    if ((fav === '1' || fav === 'true') && dom.filterFavorites) dom.filterFavorites.checked = true;
+    const sort = params.get('sort');
+    if (selectHasValue(dom.sortSelect, sort)) dom.sortSelect.value = sort;
+  }
+
+  function setShareStatus(message) {
+    if (dom.shareStatus) dom.shareStatus.textContent = message;
+  }
+
+  async function copyShareLink(url) {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(url);
+        return true;
+      }
+      throw new Error('clipboard unavailable');
+    } catch (_) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+  }
+
+  async function shareCurrentLink() {
+    syncUrlState(true);
+    const url = window.location.href;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: document.title,
+          text: 'iPhone Toolkit Việt Nam — danh mục công cụ iPhone mã nguồn mở kèm bộ lọc đã chọn',
+          url
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        // Chia sẻ hệ thống lỗi/không khả dụng: chuyển sang sao chép.
+      }
+    }
+    const copied = await copyShareLink(url);
+    setShareStatus(
+      copied
+        ? 'Đã sao chép liên kết'
+        : 'Không sao chép được — hãy sao chép địa chỉ trên thanh trình duyệt'
+    );
+  }
+
+  /* ------------------------------------------------------------------------
+     Nút nổi quay lại bộ lọc khi cuộn sâu
+     ------------------------------------------------------------------------ */
+
+  function updateBackToFiltersVisibility() {
+    if (!dom.backToFiltersBtn) return;
+    const modalOpen = dom.modal && !dom.modal.hidden;
+    dom.backToFiltersBtn.hidden = modalOpen || window.scrollY <= 1200;
+  }
+
+  function bindBackToFilters() {
+    if (!dom.backToFiltersBtn) return;
+    let ticking = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          ticking = false;
+          updateBackToFiltersVisibility();
+        });
+      },
+      { passive: true }
+    );
+    dom.backToFiltersBtn.addEventListener('click', () => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (dom.toolsSection) {
+        dom.toolsSection.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        // Chỉ đưa tiêu điểm về khu vực bộ lọc (không mở bàn phím như khi focus ô tìm kiếm).
+        window.setTimeout(
+          () => dom.toolsSection.focus({ preventScroll: true }),
+          reduced ? 0 : 500
+        );
+      }
+    });
+    updateBackToFiltersVisibility();
   }
 
   function renderResultsSummary(ctx) {
@@ -1270,6 +1467,7 @@
     }
     dom.sortSelect.value = 'name-asc';
     applyFiltersAndRender();
+    syncUrlState(true);
     if (focusSearch && dom.searchInput) {
       dom.searchInput.focus();
     }
@@ -1389,7 +1587,7 @@
           <dd>${escapeHtml(tool.license)}</dd>
         </div>
         <div class="detail-kv">
-          <dt class="detail-label">Cập nhật lần cuối</dt>
+          <dt class="detail-label">Ngày kiểm chứng</dt>
           <dd>${escapeHtml(lastUpdatedDisplay)}</dd>
         </div>
         <div class="detail-kv">
@@ -1449,6 +1647,7 @@
 
     dom.modal.hidden = false;
     document.body.classList.add('modal-open');
+    updateBackToFiltersVisibility();
     setBackgroundInert(true);
     renderModalQuickActions(tool);
     dom.modalBody.scrollTop = 0;
@@ -1462,6 +1661,7 @@
     if (dom.modal.hidden) return;
     dom.modal.hidden = true;
     document.body.classList.remove('modal-open');
+    updateBackToFiltersVisibility();
     setBackgroundInert(false);
     if (dom.modalCompareNotice) {
       dom.modalCompareNotice.textContent = '';
@@ -1778,6 +1978,10 @@
     }
 
     dom.resetFiltersBtn.addEventListener('click', () => resetAllFilters(false));
+    if (dom.shareLinkBtn) {
+      dom.shareLinkBtn.addEventListener('click', shareCurrentLink);
+    }
+    bindBackToFilters();
     dom.emptyResetBtn.addEventListener('click', () => resetAllFilters(true));
 
     if (dom.compareBarClearBtn) {
@@ -1886,7 +2090,9 @@
       updateFavoritesBadge();
       renderCompareUI();
       populateDynamicFilters();
+      restoreUrlState();
       applyFiltersAndRender();
+      syncUrlState(true);
       evaluateDeviceCompatibility();
     } catch (err) {
       dom.statSource.textContent = 'Lỗi nạp dữ liệu';

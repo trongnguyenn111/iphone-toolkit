@@ -70,7 +70,8 @@ In terms of content and data scope, the project focuses on the following (the ex
 
 - **Tool catalog lookup:** A directory of open-source iPhone tools stored in `data/tools.json`.
 - **Accent-insensitive search & iOS filter:** Vietnamese search without diacritics (e.g. typing `gia lap` finds `giả lập` / emulator tools), filtering by your device's iOS version (entries with unknown `ios_min` are kept with a `? iOS chưa xác minh` label) and a live result counter.
-- **Favorites & side-by-side comparison:** Mark tools as favorites stored locally in `localStorage`, quick **Favorites only** filter, and pick up to **3 tools** to compare in a table (category, minimum iOS, iPhone 11, license, install method, risks, last updated, official link) with a clear-selection button and clear Vietnamese empty states.
+- **Favorites & side-by-side comparison:** Mark tools as favorites stored locally in `localStorage`, quick **Favorites only** filter, and pick up to **3 tools** to compare in a table (category, minimum iOS, iPhone 11, license, install method, risks, verification date, official link) with a clear-selection button and clear Vietnamese empty states.
+- **Shareable filtered links:** Search/filter/sort state lives in the URL (e.g. `?q=gia+lap&ios=17.4`), with a **Chia sẻ liên kết** (Share link) button using the system share sheet or clipboard fallback.
 - **License and system-requirement info:** Open-source license, official release source, and iOS requirements (when published by the original author).
 - **Safe sideloading guide:** Documentation explaining how to sign and install apps with your own Apple ID, minimizing risk to your device.
 - **iCloud / Apple ID account safety:** How to spot unauthorized sign-ins, what to do if you lose your device, and how to avoid phishing links.
@@ -84,9 +85,9 @@ In terms of content and data scope, the project focuses on the following (the ex
 
 ![iPhone Toolkit Việt Nam desktop UI with 56 tools, favorites and a 3-tool compare bar](docs/demo/desktop-1200-demo.png)
 
-### Mobile UI 390px (accent-insensitive search `gia lap` + `iOS 16.7` filter + Favorites & Compare)
+### Mobile UI 390px (pure-black background, 56 tools / 8 categories / 47 sourced `ios_min`)
 
-![Mobile UI 390px with accent-insensitive search gia lap, iOS 16.7 filter, favorites and compare](docs/demo/mobile-390-demo.png)
+![Mobile UI 390px on a pure-black background showing 56 open-source tools, 8 categories and 47 entries with a sourced ios_min](docs/demo/mobile-390-demo.png)
 
 ## Running locally
 

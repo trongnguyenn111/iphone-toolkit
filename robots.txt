@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://trongnguyenn111.github.io/iphone-toolkit/sitemap.xml

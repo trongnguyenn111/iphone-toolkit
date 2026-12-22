@@ -1,11 +1,14 @@
 /* ==========================================================================
    iPhone Toolkit Việt Nam — Service Worker (Offline PWA Support)
-   - Cache-first cho tài nguyên tĩnh (HTML, CSS, JS, Manifest, Icon, Sample JSON)
-   - Network-first kèm fallback cache / dữ liệu mẫu cho data/tools.json
+   - HTML/CSS/JS/manifest: stale-while-revalidate (trả cache ngay để mở nhanh
+     + offline, đồng thời tải bản mới ở nền cho lần mở sau — không kẹt bản cũ)
+   - data/tools.json: network-first kèm fallback cache / dữ liệu mẫu
+   - Icon/ảnh: cache-first
+   - Không precache ảnh demo/OG nặng; ảnh showcase chỉ cache khi đã xem
    ========================================================================== */
 
-const STATIC_CACHE = 'iphone-toolkit-static-v10';
-const DATA_CACHE = 'iphone-toolkit-data-v10';
+const STATIC_CACHE = 'iphone-toolkit-static-v11';
+const DATA_CACHE = 'iphone-toolkit-data-v11';
 
 const PRECACHE_ASSETS = [
   './',
@@ -54,6 +57,11 @@ function isPrimaryToolsDataRequest(requestUrl) {
   return requestUrl.pathname.endsWith('/data/tools.json') || requestUrl.pathname === '/data/tools.json';
 }
 
+function isAppShellRequest(request, requestUrl) {
+  if (request.mode === 'navigate') return true;
+  return /\.(?:html|css|js|webmanifest)$/.test(requestUrl.pathname);
+}
+
 async function networkFirstToolsData(request) {
   const dataCache = await caches.open(DATA_CACHE);
   try {
@@ -93,28 +101,46 @@ async function networkFirstToolsData(request) {
   }
 }
 
+async function staleWhileRevalidate(request, event) {
+  const cache = await caches.open(STATIC_CACHE);
+  const cached = await caches.match(request, { ignoreSearch: true });
+  const networkPromise = fetch(request)
+    .then((networkResponse) => {
+      if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+        cache.put(request, networkResponse.clone());
+      }
+      return networkResponse;
+    })
+    .catch(() => null);
+
+  if (cached) {
+    // Cập nhật nền cho lần mở sau; không chặn phản hồi hiện tại.
+    if (event) event.waitUntil(networkPromise);
+    return cached;
+  }
+
+  const networkResponse = await networkPromise;
+  if (networkResponse) return networkResponse;
+
+  if (request.mode === 'navigate') {
+    const fallbackIndex = await caches.match('./index.html');
+    if (fallbackIndex) return fallbackIndex;
+  }
+  throw new Error('Ngoại tuyến và chưa có bộ nhớ đệm cho tài nguyên này.');
+}
+
 async function cacheFirstStatic(request) {
   const cached = await caches.match(request, { ignoreSearch: true });
   if (cached) {
     return cached;
   }
 
-  try {
-    const networkResponse = await fetch(request);
-    if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
-      const staticCache = await caches.open(STATIC_CACHE);
-      staticCache.put(request, networkResponse.clone());
-    }
-    return networkResponse;
-  } catch (err) {
-    if (request.mode === 'navigate') {
-      const fallbackIndex = await caches.match('./index.html');
-      if (fallbackIndex) {
-        return fallbackIndex;
-      }
-    }
-    throw err;
+  const networkResponse = await fetch(request);
+  if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+    const staticCache = await caches.open(STATIC_CACHE);
+    staticCache.put(request, networkResponse.clone());
   }
+  return networkResponse;
 }
 
 self.addEventListener('fetch', (event) => {
@@ -126,6 +152,11 @@ self.addEventListener('fetch', (event) => {
 
   if (isPrimaryToolsDataRequest(requestUrl)) {
     event.respondWith(networkFirstToolsData(request));
+    return;
+  }
+
+  if (isAppShellRequest(request, requestUrl)) {
+    event.respondWith(staleWhileRevalidate(request, event));
     return;
   }
 

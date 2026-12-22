@@ -1887,3 +1887,11 @@ body{padding-bottom:16px}
 .control-select,.control-input{padding:9px 12px;min-height:44px}
 .btn{min-height:44px;padding:9px 14px}
 .quick-nav{gap:8px}.nav-pill{min-height:44px;padding:8px 10px;font-size:.88rem}
+
+/* Chia sẻ liên kết + nút nổi quay lại bộ lọc (2026-12-23) */
+.toolbar-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.btn-share{min-height:48px}
+.share-status{font-size:.88rem;color:#6ee7b7;min-height:1.2em}
+.back-to-filters{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:90;min-height:48px;min-width:48px;padding:12px 18px;font-size:.95rem}
+body.modal-open .back-to-filters{display:none!important}
+@media (prefers-reduced-motion:reduce){.back-to-filters{transition:none!important}}

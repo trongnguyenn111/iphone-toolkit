@@ -69,7 +69,8 @@ Muốn quay video giới thiệu? Kịch bản sẵn 30–45 giây: [docs/TIKTOK
 
 - **Tra cứu danh mục công cụ:** Tổng hợp danh sách các công cụ mã nguồn mở dành cho iPhone từ tệp dữ liệu `data/tools.json`.
 - **Tìm kiếm không dấu & lọc theo iOS của máy:** Hỗ trợ tìm tiếng Việt không dấu (ví dụ gõ `gia lap` ra các công cụ `giả lập`), lọc theo phiên bản iOS hiện có của thiết bị (giữ lại các mục chưa rõ `ios_min` kèm nhãn `? iOS chưa xác minh`) và hiển thị bộ đếm kết quả trực tiếp.
-- **Yêu thích & So sánh công cụ cạnh nhau:** Đánh dấu yêu thích từng công cụ lưu cục bộ bằng `localStorage`, lọc nhanh **Chỉ yêu thích**, và chọn tối đa **3 công cụ** để so sánh trực tiếp cạnh nhau theo bảng (nhóm, iOS tối thiểu, iPhone 11, giấy phép, cách cài, rủi ro, ngày cập nhật, liên kết chính thức) kèm nút xóa lựa chọn và trạng thái rỗng tiếng Việt rõ ràng.
+- **Yêu thích & So sánh công cụ cạnh nhau:** Đánh dấu yêu thích từng công cụ lưu cục bộ bằng `localStorage`, lọc nhanh **Chỉ yêu thích**, và chọn tối đa **3 công cụ** để so sánh trực tiếp cạnh nhau theo bảng (nhóm, iOS tối thiểu, iPhone 11, giấy phép, cách cài, rủi ro, ngày kiểm chứng, liên kết chính thức) kèm nút xóa lựa chọn và trạng thái rỗng tiếng Việt rõ ràng.
+- **Chia sẻ liên kết đã lọc:** Trạng thái tìm kiếm/lọc/sắp xếp nằm trên URL (ví dụ `?q=gia+lap&ios=17.4`), kèm nút **Chia sẻ liên kết** dùng bảng chia sẻ hệ thống hoặc sao chép vào bộ nhớ tạm.
 - **Thông tin giấy phép và yêu cầu hệ thống:** Cung cấp thông tin về giấy phép mã nguồn mở, nguồn phát hành chính thức và yêu cầu hệ điều hành iOS (khi được tác giả gốc công bố).
 - **Hướng dẫn sideload an toàn:** Tài liệu giải thích nguyên tắc ký và cài đặt ứng dụng bằng Apple ID chính chủ, giảm thiểu rủi ro cho thiết bị.
 - **Bảo mật tài khoản iCloud / Apple ID:** Hướng dẫn nhận biết dấu hiệu đăng nhập trái phép, xử lý khi mất máy và phòng tránh liên kết lừa đảo.
@@ -83,9 +84,9 @@ Muốn quay video giới thiệu? Kịch bản sẵn 30–45 giây: [docs/TIKTOK
 
 ![Giao diện desktop iPhone Toolkit Việt Nam với 56 công cụ, yêu thích và thanh so sánh 3 công cụ](docs/demo/desktop-1200-demo.png)
 
-### Giao diện di động 390px (tìm không dấu `gia lap` + lọc `iOS 16.7` + Yêu thích & So sánh)
+### Giao diện di động 390px (nền đen thuần, 56 công cụ / 8 nhóm / 47 mục `ios_min` có nguồn)
 
-![Giao diện di động 390px tìm không dấu gia lap, lọc iOS 16.7, yêu thích và so sánh](docs/demo/mobile-390-demo.png)
+![Giao diện di động 390px nền đen thuần với 56 công cụ mã nguồn mở, 8 nhóm và 47 mục có ios_min kèm nguồn](docs/demo/mobile-390-demo.png)
 
 ## Cách chạy local
 

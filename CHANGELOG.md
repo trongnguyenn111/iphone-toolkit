@@ -2,6 +2,33 @@
 
 Mọi thay đổi đáng chú ý của dự án **iPhone Toolkit Việt Nam** được ghi nhận tại đây cùng số liệu kiểm chứng thực tế.
 
+## 2026-12-23 — SEO/chia sẻ, ảnh demo nền đen nhẹ hơn, SW stale-while-revalidate, link đã lọc & nút quay lại bộ lọc
+
+### Chia sẻ & SEO (`index.html`, `docs/og-image.jpg`, `robots.txt`, `sitemap.xml`)
+- Bổ sung canonical, Open Graph đầy đủ (`website`, `vi_VN`, ảnh tuyệt đối kèm `width`/`height`/`alt`), Twitter `summary_large_image` và JSON-LD `WebSite` (kèm `SearchAction` trỏ tới `?q=…`, không khai rating/review) cho URL thật `https://trongnguyenn111.github.io/iphone-toolkit/`.
+- Tạo ảnh OG `1200×630` chụp từ giao diện nền đen thật (`docs/og-image.jpg`, **69.165 byte**; nhẹ hơn bản PNG lượng tử hóa 78.801 byte nên chọn JPG). Thêm `robots.txt` + `sitemap.xml` trỏ đúng URL thật.
+
+### Ảnh demo & showcase (`docs/demo/`, `index.html`, `assets/scroll.css`)
+- Chụp lại từ giao diện nền đen hiện tại bằng Chromium `140.0.7339.16` headless, crop theo viewport thay vì full-page: desktop `1200×800` (**879.020 → 120.920 byte**), mobile `390×844` DPR 2 = `780×1688` (**930.071 → 161.503 byte**), PNG lượng tử hóa 256 màu. Góc ảnh mới gần đen — desktop `RGB(3,1,6)`, mobile `RGB(1,0,4)` — thay cho teal `RGB(9,50,65)` của ảnh cũ.
+- Showcase trong trang chuyển sang WebP riêng (`desktop-showcase.webp` 960×640, 35.936 byte; `mobile-showcase.webp` 480×1039, 37.294 byte) có `width`/`height` + `loading="lazy"` + `decoding="async"` và khung `aspect-ratio: 4/3` chống CLS: tổng byte ảnh showcase **1.809.091 → 73.230 byte (-96,0%)**. Chiều cao trang mobile đo lại **32.987 → 31.229px**.
+
+### Service Worker (`sw.js`)
+- Nâng cache lên **`v11`**. HTML/CSS/JS/manifest dùng **stale-while-revalidate** (trả cache ngay + cập nhật nền, hết kẹt bản cũ vô hạn), `data/tools.json` giữ network-first, icon/ảnh cache-first; không precache ảnh demo/OG nặng. Đã kiểm chứng trên bản sao local: sửa `index.html` sau khi SW đã cache thì bản mới xuất hiện sau tối đa 2 lần tải lại; tải lại ngoại tuyến vẫn đủ **56/56** công cụ, kể cả deep link `?q=gia+lap` ngoại tuyến cho đúng 11 kết quả.
+
+### Link đã lọc & chia sẻ (`assets/app.js`, `index.html`, `assets/style.css`)
+- Trạng thái `q`, `category`, `ios`, `license`, `ip11`, `fav`, `sort` đồng bộ lên query string bằng `history.replaceState` (debounce 300ms khi gõ), khôi phục khi tải trang với kiểm tra giá trị (tham số lạ bị bỏ qua an toàn), đặt lại bộ lọc xóa sạch query.
+- Thêm nút **Chia sẻ liên kết** cạnh **Đặt lại bộ lọc**: ưu tiên `navigator.share`, dự phòng sao chép clipboard kèm thông báo `Đã sao chép liên kết` qua `aria-live`.
+
+### Trung thực dữ liệu, a11y & điều hướng (`index.html`, `assets/app.js`)
+- Đổi nhãn `Cập nhật:` trên thẻ/modal/bảng so sánh và tùy chọn sắp xếp thành **`Kiểm chứng:` / `Ngày kiểm chứng` / `Kiểm chứng mới nhất|cũ nhất`** vì `last_updated` chủ yếu là ngày kiểm chứng dữ liệu (không đổi dữ liệu ngày).
+- Thêm dòng máy **iPhone 16e, iPhone 17, iPhone Air, iPhone 17 Pro / 17 Pro Max** vào kiểm tra tương thích với `isIphone11: false`, `maxIos: null` (không bịa giới hạn iOS).
+- Sửa thứ tự heading showcase (thêm `h2` ẩn thị giác trước các `h3` thẻ giới thiệu, giữ nguyên giao diện).
+- Thêm nút nổi **↑ Bộ lọc** hiện khi cuộn sâu hơn 1200px, ẩn ở đầu trang và khi modal mở, vùng chạm 48px, tôn trọng `prefers-reduced-motion` + `safe-area-inset-bottom`; bấm đưa về khu bộ lọc và chuyển tiêu điểm tới `#tools-section` (không mở bàn phím).
+
+### Kiểm chứng (Chromium 140.0.7339.16 headless, mobile 390×844 DPR 2, server local)
+- **53/53 kiểm tra đạt, 0 lỗi console**: 56/56 thẻ, `scrollWidth = 390` không tràn ngang, nền `rgb(0,0,0)`; tìm `gia lap`/`GIẢ LẬP` = 11, lọc iOS 14.0 = 20, chỉ iPhone 11 = 7, yêu thích, so sánh 3 + chặn mục 4, modal Esc/focus trap, kiểm tra iPhone 11 iOS 27.2.1 và iPhone 17, deep link `?q=gia+lap&ios=17.4` / `category+sort+ip11` / `fav=1` / `license=MIT` (16 kết quả), tham số lạ an toàn, nút chia sẻ sao chép đúng link, nút nổi Bộ lọc, offline 56/56, `robots.txt`/`sitemap.xml`/ảnh OG trả 200.
+- Chưa test trên iPhone thật; ảnh demo/OG là ảnh render headless từ giao diện và dữ liệu thật, không phải ảnh chụp máy vật lý.
+
 ## 2026-12-22 — Rà nguồn `iphone11` (7/56), ảnh demo mới 56 công cụ, chuẩn hóa a11y/bàn phím & tối ưu hiệu năng lọc
 
 ### Dữ liệu (`data/tools.json`)
