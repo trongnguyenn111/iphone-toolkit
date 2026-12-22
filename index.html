@@ -65,7 +65,7 @@
     </div>
   </header>
 
-  <main id="main-content" class="container main-stack">
+  <main id="main-content" class="container main-stack" tabindex="-1">
     <!-- Thống kê dữ liệu -->
     <section id="stats-bar" class="stats-grid" data-feature="stats" aria-label="Thống kê trạng thái công cụ">
       <div class="stat-card glass-panel">
@@ -86,7 +86,7 @@
     </section>
 
     <!-- Bộ lọc, tìm kiếm & Danh sách công cụ -->
-    <section id="tools-section" class="section-block" aria-labelledby="tools-heading">
+    <section id="tools-section" class="section-block" aria-labelledby="tools-heading" tabindex="-1">
       <div class="controls-card glass-panel">
         <div class="section-head">
           <div>
@@ -113,7 +113,7 @@
               aria-label="Tìm kiếm công cụ theo tên, mô tả hoặc nhóm (hỗ trợ tiếng Việt không dấu)"
             >
             <button type="button" id="clear-search-btn" class="icon-btn clear-btn" hidden aria-label="Xóa từ khóa tìm kiếm">
-              ✕
+              <span aria-hidden="true">✕</span>
             </button>
           </div>
         </div>
@@ -195,36 +195,36 @@
         </div>
       </div>
 
-      <div id="results-bar" class="results-bar glass-panel" data-feature="results-count" role="status" aria-live="polite">
+      <div id="results-bar" class="results-bar glass-panel" data-feature="results-count" role="status" aria-live="polite" aria-atomic="true">
         <p id="results-summary" class="results-summary">Đang nạp danh sách công cụ…</p>
         <span id="results-ios-note" class="results-note" hidden></span>
       </div>
 
-      <div id="compare-bar" class="compare-bar glass-panel" data-feature="compare-bar" aria-live="polite">
+      <div id="compare-bar" class="compare-bar glass-panel" data-feature="compare-bar" role="region" aria-label="Thanh trạng thái so sánh công cụ">
         <div class="compare-bar-head">
-          <p id="compare-bar-status" class="compare-bar-status">So sánh: <strong>0 / 3</strong> công cụ đã chọn</p>
+          <p id="compare-bar-status" class="compare-bar-status" role="status" aria-live="polite" aria-atomic="true">So sánh: <strong>0 / 3</strong> công cụ đã chọn</p>
           <div class="compare-bar-actions">
-            <a id="compare-jump-btn" class="btn btn-primary btn-compact" href="#compare-section">Xem bảng so sánh</a>
+            <a id="compare-jump-btn" class="btn btn-primary btn-compact" href="#compare-section" aria-label="Chuyển tới bảng so sánh công cụ">Xem bảng so sánh</a>
             <button type="button" id="compare-bar-clear-btn" class="btn btn-ghost btn-compact" hidden aria-label="Xóa toàn bộ công cụ đang chọn để so sánh">
               Xóa lựa chọn
             </button>
           </div>
         </div>
-        <div id="compare-bar-chips" class="compare-chips" hidden></div>
-        <p id="compare-bar-notice" class="compare-notice" role="status" aria-live="polite" hidden></p>
+        <div id="compare-bar-chips" class="compare-chips" role="group" aria-label="Danh sách công cụ đang chọn để so sánh" hidden></div>
+        <p id="compare-bar-notice" class="compare-notice" role="alert" hidden></p>
       </div>
 
-      <div id="tools-grid" class="tools-grid" aria-live="polite"></div>
+      <div id="tools-grid" class="tools-grid" role="region" aria-label="Danh sách thẻ công cụ"></div>
 
-      <div id="empty-state" class="empty-state glass-panel" hidden aria-live="polite">
+      <div id="empty-state" class="empty-state glass-panel" role="status" aria-live="polite" hidden>
         <p id="empty-state-title" class="empty-title">Không tìm thấy công cụ phù hợp</p>
         <p id="empty-state-desc" class="empty-desc">Hãy thử đổi từ khóa khác hoặc đặt lại các điều kiện lọc hiện tại.</p>
-        <button type="button" id="empty-reset-btn" class="btn btn-primary">Xóa bộ lọc &amp; hiện tất cả</button>
+        <button type="button" id="empty-reset-btn" class="btn btn-primary" aria-label="Xóa bộ lọc và hiển thị lại tất cả công cụ">Xóa bộ lọc &amp; hiện tất cả</button>
       </div>
     </section>
 
     <!-- So sánh công cụ cạnh nhau (tối đa 3 công cụ) -->
-    <section id="compare-section" class="section-card glass-panel" data-feature="compare" aria-labelledby="compare-heading">
+    <section id="compare-section" class="section-card glass-panel" data-feature="compare" aria-labelledby="compare-heading" tabindex="-1">
       <div class="compare-section-head">
         <div>
           <span class="section-tag">Đối chiếu nhanh</span>
@@ -239,13 +239,14 @@
       <div id="compare-empty" class="compare-empty">
         <p class="compare-empty-title">Chưa chọn công cụ nào để so sánh</p>
         <p class="compare-empty-desc">Nhấn nút <strong>+ So sánh</strong> trên từng thẻ công cụ (tối đa 3 mục) để xem bảng so sánh chi tiết cạnh nhau tại đây.</p>
-        <a class="btn btn-primary" href="#tools-section">Chọn công cụ để so sánh</a>
+        <a id="compare-empty-cta" class="btn btn-primary" href="#tools-section" aria-label="Chuyển lên danh mục để chọn công cụ so sánh">Chọn công cụ để so sánh</a>
       </div>
 
       <div id="compare-content" hidden>
-        <p id="compare-hint" class="compare-hint" hidden></p>
+        <p id="compare-hint" class="compare-hint" role="status" aria-live="polite" hidden></p>
         <div class="compare-table-wrap">
-          <table class="compare-table" aria-describedby="compare-heading">
+          <table class="compare-table" aria-labelledby="compare-heading">
+            <caption class="sr-only">Bảng so sánh chi tiết tối đa 3 công cụ iPhone</caption>
             <thead id="compare-thead"></thead>
             <tbody id="compare-tbody"></tbody>
           </table>
@@ -254,7 +255,7 @@
     </section>
 
     <!-- Kiểm tra máy hợp công cụ -->
-    <section id="device-check" class="section-card glass-panel" data-feature="device-check" aria-labelledby="device-check-heading">
+    <section id="device-check" class="section-card glass-panel" data-feature="device-check" aria-labelledby="device-check-heading" tabindex="-1">
       <div class="section-head">
         <div>
           <span class="section-tag">Trợ lý tương thích</span>
@@ -311,15 +312,15 @@
         </div>
       </div>
 
-      <div class="preset-wrap" aria-label="Chọn nhanh phiên bản iOS phổ biến">
-        <span class="preset-label">Chọn nhanh iOS:</span>
-        <div class="preset-row">
-          <button type="button" class="preset-chip" data-ios-preset="14.8">iOS 14.8</button>
-          <button type="button" class="preset-chip" data-ios-preset="15.8">iOS 15.8</button>
-          <button type="button" class="preset-chip" data-ios-preset="16.7">iOS 16.7</button>
-          <button type="button" class="preset-chip is-active" data-ios-preset="17.4">iOS 17.4</button>
-          <button type="button" class="preset-chip" data-ios-preset="18.1">iOS 18.1</button>
-          <button type="button" class="preset-chip" data-ios-preset="26.0">iOS 26.0</button>
+      <div class="preset-wrap">
+        <span id="preset-group-label" class="preset-label">Chọn nhanh iOS:</span>
+        <div class="preset-row" role="group" aria-labelledby="preset-group-label">
+          <button type="button" class="preset-chip" data-ios-preset="14.8" aria-pressed="false" aria-label="Chọn nhanh iOS 14.8">iOS 14.8</button>
+          <button type="button" class="preset-chip" data-ios-preset="15.8" aria-pressed="false" aria-label="Chọn nhanh iOS 15.8">iOS 15.8</button>
+          <button type="button" class="preset-chip" data-ios-preset="16.7" aria-pressed="false" aria-label="Chọn nhanh iOS 16.7">iOS 16.7</button>
+          <button type="button" class="preset-chip is-active" data-ios-preset="17.4" aria-pressed="true" aria-label="Chọn nhanh iOS 17.4">iOS 17.4</button>
+          <button type="button" class="preset-chip" data-ios-preset="18.1" aria-pressed="false" aria-label="Chọn nhanh iOS 18.1">iOS 18.1</button>
+          <button type="button" class="preset-chip" data-ios-preset="26.0" aria-pressed="false" aria-label="Chọn nhanh iOS 26.0">iOS 26.0</button>
         </div>
       </div>
 
@@ -333,7 +334,7 @@
     </section>
 
     <!-- Hướng dẫn Sideload an toàn -->
-    <section id="sideload-guide" class="section-card glass-panel" data-feature="sideload-guide" aria-labelledby="sideload-heading">
+    <section id="sideload-guide" class="section-card glass-panel" data-feature="sideload-guide" aria-labelledby="sideload-heading" tabindex="-1">
       <div class="section-head">
         <div>
           <span class="section-tag tag-emerald">Nguyên tắc tự ký IPA</span>
@@ -382,7 +383,7 @@
     </section>
 
     <!-- An toàn iCloud & Chống lừa đảo -->
-    <section id="icloud-safety" class="section-card glass-panel" data-feature="icloud-safety" aria-labelledby="icloud-heading">
+    <section id="icloud-safety" class="section-card glass-panel" data-feature="icloud-safety" aria-labelledby="icloud-heading" tabindex="-1">
       <div class="section-head">
         <div>
           <span class="section-tag tag-amber">Bảo vệ tài khoản Apple</span>
@@ -451,7 +452,7 @@
     data-feature="detail"
     role="dialog"
     aria-modal="true"
-    aria-label="Chi tiết công cụ"
+    aria-labelledby="modal-title"
     hidden
   >
     <div class="modal-panel glass-panel" role="document">
@@ -466,14 +467,15 @@
           class="icon-btn modal-close-btn"
           aria-label="Đóng cửa sổ chi tiết công cụ"
         >
-          ✕
+          <span aria-hidden="true">✕</span>
         </button>
       </div>
 
-      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-body" class="modal-body" tabindex="0" aria-label="Nội dung chi tiết công cụ"></div>
 
       <div class="modal-footer">
         <div id="modal-quick-actions" class="modal-quick-actions"></div>
+        <p id="modal-compare-notice" class="compare-notice modal-compare-notice" role="alert" hidden></p>
         <div id="modal-links" class="modal-links"></div>
         <button type="button" id="modal-footer-close" class="btn btn-ghost" aria-label="Đóng chi tiết công cụ">
           Đóng

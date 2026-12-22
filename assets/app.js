@@ -81,14 +81,20 @@
   const FAVORITES_STORAGE_KEY = 'iphone-toolkit:favorites:v1';
   const COMPARE_STORAGE_KEY = 'iphone-toolkit:compare:v1';
   const MAX_COMPARE = 3;
+  const viCollator = new Intl.Collator('vi', { sensitivity: 'base' });
 
   const state = {
     tools: [],
     toolsById: new Map(),
+    sortedOrders: {
+      'name-asc': [],
+      'updated-desc': [],
+      'updated-asc': []
+    },
+    mountedSortBy: '',
     cardNodes: new Map(),
     verifiedCount: 0,
     filteredTools: [],
-    lastRenderedKey: '',
     favorites: new Set(),
     compareIds: [],
     compareNotice: '',
@@ -96,6 +102,7 @@
     dataLoaded: false,
     activeToolId: null,
     lastFocusedElement: null,
+    lastDeviceCheckKey: '',
     deferredInstallPrompt: null
   };
 
@@ -448,6 +455,33 @@
     state.isSample = usingSample;
     state.dataLoaded = true;
 
+    // Precompute sorted orders once using cached Vietnamese collator
+    const byNameAsc = state.tools.slice().sort((a, b) => viCollator.compare(a.name, b.name));
+    byNameAsc.forEach((tool, idx) => {
+      tool._nameRank = idx;
+    });
+    const byUpdatedDesc = byNameAsc.slice().sort((a, b) => {
+      if (a._updatedTs !== null && b._updatedTs !== null && a._updatedTs !== b._updatedTs) {
+        return b._updatedTs - a._updatedTs;
+      }
+      if (a._updatedTs !== null && b._updatedTs === null) return -1;
+      if (a._updatedTs === null && b._updatedTs !== null) return 1;
+      return a._nameRank - b._nameRank;
+    });
+    const byUpdatedAsc = byNameAsc.slice().sort((a, b) => {
+      if (a._updatedTs !== null && b._updatedTs !== null && a._updatedTs !== b._updatedTs) {
+        return a._updatedTs - b._updatedTs;
+      }
+      if (a._updatedTs !== null && b._updatedTs === null) return -1;
+      if (a._updatedTs === null && b._updatedTs !== null) return 1;
+      return a._nameRank - b._nameRank;
+    });
+    state.sortedOrders = {
+      'name-asc': byNameAsc,
+      'updated-desc': byUpdatedDesc,
+      'updated-asc': byUpdatedAsc
+    };
+
     // Prune stale compare IDs that do not exist in the loaded dataset
     if (!usingSample) {
       const validCompare = state.compareIds.filter((id) => state.toolsById.has(id)).slice(0, MAX_COMPARE);
@@ -498,6 +532,7 @@
     dom.compareSection = document.getElementById('compare-section');
     dom.compareClearBtn = document.getElementById('compare-clear-btn');
     dom.compareEmpty = document.getElementById('compare-empty');
+    dom.compareEmptyCta = document.getElementById('compare-empty-cta');
     dom.compareContent = document.getElementById('compare-content');
     dom.compareHint = document.getElementById('compare-hint');
     dom.compareThead = document.getElementById('compare-thead');
@@ -521,9 +556,18 @@
     dom.modalTitle = document.getElementById('modal-title');
     dom.modalBody = document.getElementById('modal-body');
     dom.modalQuickActions = document.getElementById('modal-quick-actions');
+    dom.modalCompareNotice = document.getElementById('modal-compare-notice');
     dom.modalLinks = document.getElementById('modal-links');
     dom.modalCloseBtn = document.getElementById('modal-close-btn');
     dom.modalFooterClose = document.getElementById('modal-footer-close');
+
+    dom.bgLandmarks = [
+      document.querySelector('.skip-link'),
+      dom.sampleBanner,
+      document.querySelector('.site-header'),
+      document.getElementById('main-content'),
+      document.querySelector('.site-footer')
+    ].filter(Boolean);
   }
 
   function populateSelectOptions(selectEl, defaultLabel, items) {
@@ -539,9 +583,7 @@
       uniqueOptions.push({ value: val, label: label || val });
     }
 
-    uniqueOptions.sort((a, b) =>
-      a.label.localeCompare(b.label, 'vi', { sensitivity: 'base' })
-    );
+    uniqueOptions.sort((a, b) => viCollator.compare(a.label, b.label));
 
     let html = `<option value="">${escapeHtml(defaultLabel)}</option>`;
     for (const opt of uniqueOptions) {
@@ -648,9 +690,20 @@
         iosOkBadge: card.querySelector('[data-role="ios-ok-badge"]'),
         favBtn: card.querySelector('[data-action="favorite"]'),
         compareBtn: card.querySelector('[data-action="compare"]'),
-        lastIosLabel: ''
+        lastIosLabel: '',
+        iosBadgeHidden: true,
+        isHidden: false
       });
     }
+
+    // Mount all cards once in default name-asc order so filters only toggle hidden
+    const frag = document.createDocumentFragment();
+    for (const tool of state.sortedOrders['name-asc']) {
+      const refs = state.cardNodes.get(tool.id);
+      if (refs) frag.appendChild(refs.card);
+    }
+    dom.toolsGrid.replaceChildren(frag);
+    state.mountedSortBy = 'name-asc';
 
     syncAllCardActionStates();
   }
@@ -670,10 +723,11 @@
     if (refs.favBtn) {
       refs.favBtn.classList.toggle('is-active', isFav);
       refs.favBtn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
-      refs.favBtn.setAttribute(
-        'aria-label',
-        isFav ? `Bỏ ${tool.name} khỏi yêu thích` : `Thêm ${tool.name} vào yêu thích`
-      );
+      const favLabel = isFav
+        ? `Bỏ ${tool.name} khỏi yêu thích`
+        : `Thêm ${tool.name} vào yêu thích`;
+      refs.favBtn.setAttribute('aria-label', favLabel);
+      refs.favBtn.setAttribute('title', isFav ? 'Bỏ khỏi yêu thích' : 'Thêm vào yêu thích');
       refs.favBtn.textContent = isFav ? '★' : '☆';
     }
 
@@ -698,8 +752,16 @@
   }
 
   function updateFavoritesBadge() {
-    if (!dom.favoritesCount) return;
-    dom.favoritesCount.textContent = String(getActiveFavoritesCount());
+    const count = getActiveFavoritesCount();
+    if (dom.favoritesCount) {
+      dom.favoritesCount.textContent = String(count);
+    }
+    if (dom.filterFavorites) {
+      dom.filterFavorites.setAttribute(
+        'aria-label',
+        `Chỉ hiển thị công cụ yêu thích (${count} mục)`
+      );
+    }
   }
 
   function toggleFavorite(toolId) {
@@ -724,9 +786,21 @@
     }
   }
 
+  function renderModalCompareNotice() {
+    if (!dom.modalCompareNotice) return;
+    if (state.compareNotice && !dom.modal.hidden) {
+      dom.modalCompareNotice.textContent = state.compareNotice;
+      dom.modalCompareNotice.hidden = false;
+    } else {
+      dom.modalCompareNotice.textContent = '';
+      dom.modalCompareNotice.hidden = true;
+    }
+  }
+
   function toggleCompare(toolId) {
     if (!state.toolsById.has(toolId)) return;
 
+    const wasAtLimit = state.compareIds.length >= MAX_COMPARE;
     const existingIndex = state.compareIds.indexOf(toolId);
     if (existingIndex !== -1) {
       state.compareIds.splice(existingIndex, 1);
@@ -735,14 +809,20 @@
       state.compareNotice =
         'Chỉ chọn tối đa 3 công cụ để so sánh cùng lúc. Hãy bỏ bớt 1 mục hoặc nhấn "Xóa lựa chọn" trước khi thêm mới.';
       renderCompareBar();
+      renderModalCompareNotice();
       return;
     } else {
       state.compareIds.push(toolId);
       state.compareNotice = '';
     }
 
+    const isAtLimit = state.compareIds.length >= MAX_COMPARE;
     saveCompareIds();
-    syncAllCardActionStates();
+    if (wasAtLimit !== isAtLimit) {
+      syncAllCardActionStates();
+    } else {
+      syncCardActionState(toolId);
+    }
     renderCompareUI();
 
     if (state.activeToolId) {
@@ -750,27 +830,69 @@
     }
   }
 
-  function removeCompareTool(toolId) {
+  function removeCompareTool(toolId, focusContext) {
     const idx = state.compareIds.indexOf(toolId);
     if (idx === -1) return;
+    const wasAtLimit = state.compareIds.length >= MAX_COMPARE;
     state.compareIds.splice(idx, 1);
     state.compareNotice = '';
+    const isAtLimit = state.compareIds.length >= MAX_COMPARE;
+
     saveCompareIds();
-    syncAllCardActionStates();
+    if (wasAtLimit !== isAtLimit) {
+      syncAllCardActionStates();
+    } else {
+      syncCardActionState(toolId);
+    }
     renderCompareUI();
+
+    if (focusContext === 'bar') {
+      const chips = dom.compareBarChips
+        ? Array.from(dom.compareBarChips.querySelectorAll('.compare-chip-btn'))
+        : [];
+      if (chips.length > 0) {
+        chips[Math.min(idx, chips.length - 1)].focus();
+      } else if (dom.compareJumpBtn) {
+        dom.compareJumpBtn.focus();
+      }
+    } else if (focusContext === 'table') {
+      const btns = dom.compareThead
+        ? Array.from(dom.compareThead.querySelectorAll('.compare-remove-btn'))
+        : [];
+      if (btns.length > 0) {
+        btns[Math.min(idx, btns.length - 1)].focus();
+      } else if (dom.compareEmptyCta) {
+        dom.compareEmptyCta.focus();
+      }
+    }
 
     if (state.activeToolId) {
       renderModalQuickActions(state.toolsById.get(state.activeToolId));
     }
   }
 
-  function clearCompareSelection() {
+  function clearCompareSelection(focusContext) {
     if (state.compareIds.length === 0 && !state.compareNotice) return;
+    const prevIds = state.compareIds.slice();
+    const wasAtLimit = prevIds.length >= MAX_COMPARE;
     state.compareIds = [];
     state.compareNotice = '';
     saveCompareIds();
-    syncAllCardActionStates();
+
+    if (wasAtLimit) {
+      syncAllCardActionStates();
+    } else {
+      for (const id of prevIds) {
+        syncCardActionState(id);
+      }
+    }
     renderCompareUI();
+
+    if (focusContext === 'bar' && dom.compareJumpBtn) {
+      dom.compareJumpBtn.focus();
+    } else if (focusContext === 'table' && dom.compareEmptyCta) {
+      dom.compareEmptyCta.focus();
+    }
 
     if (state.activeToolId) {
       renderModalQuickActions(state.toolsById.get(state.activeToolId));
@@ -866,8 +988,8 @@
       <tr>
         ${activeTools
           .map(
-            (tool) => `
-              <th scope="col" class="compare-col-head">
+            (tool, colIdx) => `
+              <th id="compare-col-${colIdx}" scope="col" class="compare-col-head">
                 <div class="compare-head-inner">
                   <span class="compare-tool-title">${escapeHtml(tool.name)}</span>
                   <button
@@ -875,7 +997,7 @@
                     class="compare-remove-btn"
                     data-remove-compare="${escapeHtml(tool.id)}"
                     aria-label="Bỏ ${escapeHtml(tool.name)} khỏi bảng so sánh"
-                  >✕ Bỏ</button>
+                  ><span aria-hidden="true">✕</span> Bỏ</button>
                 </div>
               </th>
             `
@@ -884,14 +1006,23 @@
       </tr>
     `;
 
-    const buildRow = (label, cellRenderer) => `
-      <tr class="compare-attr-row">
-        <th colspan="${count}" scope="colgroup">${escapeHtml(label)}</th>
-      </tr>
-      <tr class="compare-val-row">
-        ${activeTools.map((tool) => `<td>${cellRenderer(tool)}</td>`).join('')}
-      </tr>
-    `;
+    let attrRowIdx = 0;
+    const buildRow = (label, cellRenderer) => {
+      const rowId = `compare-attr-${attrRowIdx++}`;
+      return `
+        <tr class="compare-attr-row">
+          <th id="${rowId}" colspan="${count}" scope="rowgroup">${escapeHtml(label)}</th>
+        </tr>
+        <tr class="compare-val-row">
+          ${activeTools
+            .map(
+              (tool, colIdx) =>
+                `<td headers="compare-col-${colIdx} ${rowId}">${cellRenderer(tool)}</td>`
+            )
+            .join('')}
+        </tr>
+      `;
+    };
 
     const rowsHtml = [
       buildRow('Nhóm', (tool) => `<strong>${escapeHtml(tool._categoryDisplay)}</strong>`),
@@ -963,7 +1094,8 @@
 
     dom.clearSearchBtn.hidden = rawQuery.length === 0;
 
-    const filtered = state.tools.filter((tool) => {
+    const orderedSource = state.sortedOrders[sortBy] || state.sortedOrders['name-asc'] || state.tools;
+    const filtered = orderedSource.filter((tool) => {
       if (onlyFavorites && !state.favorites.has(tool.id)) {
         return false;
       }
@@ -988,23 +1120,6 @@
       return true;
     });
 
-    filtered.sort((a, b) => {
-      if (sortBy === 'updated-desc') {
-        if (a._updatedTs !== null && b._updatedTs !== null && a._updatedTs !== b._updatedTs) {
-          return b._updatedTs - a._updatedTs;
-        }
-        if (a._updatedTs !== null && b._updatedTs === null) return -1;
-        if (a._updatedTs === null && b._updatedTs !== null) return 1;
-      } else if (sortBy === 'updated-asc') {
-        if (a._updatedTs !== null && b._updatedTs !== null && a._updatedTs !== b._updatedTs) {
-          return a._updatedTs - b._updatedTs;
-        }
-        if (a._updatedTs !== null && b._updatedTs === null) return -1;
-        if (a._updatedTs === null && b._updatedTs !== null) return 1;
-      }
-      return a.name.localeCompare(b.name, 'vi', { sensitivity: 'base' });
-    });
-
     state.filteredTools = filtered;
     renderStats();
     renderResultsSummary({
@@ -1016,7 +1131,7 @@
       onlyIphone11,
       onlyFavorites
     });
-    renderToolCards(selectedIos, userIosTuple, onlyFavorites);
+    renderToolCards(selectedIos, userIosTuple, onlyFavorites, sortBy);
   }
 
   function renderResultsSummary(ctx) {
@@ -1076,12 +1191,19 @@
     dom.statCount.textContent = `${state.filteredTools.length} / ${state.tools.length}`;
   }
 
-  function renderToolCards(selectedIos, userIosTuple, onlyFavorites) {
-    if (state.filteredTools.length === 0) {
-      if (state.lastRenderedKey !== '') {
-        dom.toolsGrid.replaceChildren();
-        state.lastRenderedKey = '';
+  function renderToolCards(selectedIos, userIosTuple, onlyFavorites, sortBy) {
+    if (sortBy && sortBy !== state.mountedSortBy) {
+      const ordered = state.sortedOrders[sortBy] || state.sortedOrders['name-asc'];
+      const frag = document.createDocumentFragment();
+      for (const tool of ordered) {
+        const refs = state.cardNodes.get(tool.id);
+        if (refs) frag.appendChild(refs.card);
       }
+      dom.toolsGrid.replaceChildren(frag);
+      state.mountedSortBy = sortBy;
+    }
+
+    if (state.filteredTools.length === 0) {
       dom.toolsGrid.hidden = true;
       dom.emptyState.hidden = false;
 
@@ -1109,47 +1231,33 @@
     dom.toolsGrid.hidden = false;
 
     const iosOkText = userIosTuple ? `✓ Chạy được iOS ${selectedIos}` : '';
-    const renderKey = state.filteredTools.map((t) => t.id).join('|');
-    const needsReorder = renderKey !== state.lastRenderedKey;
+    const visibleIds = new Set(state.filteredTools.map((t) => t.id));
 
-    if (needsReorder) {
-      const frag = document.createDocumentFragment();
-      for (const tool of state.filteredTools) {
-        const refs = state.cardNodes.get(tool.id);
-        if (!refs) continue;
-        if (refs.iosOkBadge) {
-          if (userIosTuple) {
-            if (refs.lastIosLabel !== iosOkText) {
-              refs.iosOkBadge.textContent = iosOkText;
-              refs.lastIosLabel = iosOkText;
-            }
-            refs.iosOkBadge.hidden = false;
-          } else if (!refs.iosOkBadge.hidden) {
-            refs.iosOkBadge.hidden = true;
-          }
-        }
-        frag.appendChild(refs.card);
+    for (const [toolId, refs] of state.cardNodes) {
+      const shouldHide = !visibleIds.has(toolId);
+      if (refs.isHidden !== shouldHide) {
+        refs.card.hidden = shouldHide;
+        refs.isHidden = shouldHide;
       }
-      dom.toolsGrid.replaceChildren(frag);
-      state.lastRenderedKey = renderKey;
-    } else {
-      for (const tool of state.filteredTools) {
-        const refs = state.cardNodes.get(tool.id);
-        if (!refs || !refs.iosOkBadge) continue;
+      if (!shouldHide && refs.iosOkBadge) {
         if (userIosTuple) {
           if (refs.lastIosLabel !== iosOkText) {
             refs.iosOkBadge.textContent = iosOkText;
             refs.lastIosLabel = iosOkText;
           }
-          refs.iosOkBadge.hidden = false;
-        } else if (!refs.iosOkBadge.hidden) {
+          if (refs.iosBadgeHidden) {
+            refs.iosOkBadge.hidden = false;
+            refs.iosBadgeHidden = false;
+          }
+        } else if (!refs.iosBadgeHidden) {
           refs.iosOkBadge.hidden = true;
+          refs.iosBadgeHidden = true;
         }
       }
     }
   }
 
-  function resetAllFilters() {
+  function resetAllFilters(focusSearch) {
     dom.searchInput.value = '';
     dom.filterCategory.value = '';
     if (dom.filterIos) {
@@ -1162,6 +1270,9 @@
     }
     dom.sortSelect.value = 'name-asc';
     applyFiltersAndRender();
+    if (focusSearch && dom.searchInput) {
+      dom.searchInput.focus();
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -1192,6 +1303,20 @@
         aria-label="${isCompared ? `Bỏ ${escapeHtml(tool.name)} khỏi danh sách so sánh` : `Chọn ${escapeHtml(tool.name)} để so sánh`}"
       >${isCompared ? '✓ Đang so sánh' : '+ So sánh'}</button>
     `;
+    renderModalCompareNotice();
+  }
+
+  function setBackgroundInert(isInert) {
+    if (!dom.bgLandmarks) return;
+    for (const el of dom.bgLandmarks) {
+      if (isInert) {
+        el.setAttribute('aria-hidden', 'true');
+        if ('inert' in el) el.inert = true;
+      } else {
+        el.removeAttribute('aria-hidden');
+        if ('inert' in el) el.inert = false;
+      }
+    }
   }
 
   function openToolModal(toolId, triggerElement) {
@@ -1201,8 +1326,8 @@
     state.activeToolId = tool.id;
     state.lastFocusedElement = triggerElement || document.activeElement;
 
-    dom.modal.setAttribute('aria-label', `Chi tiết công cụ ${tool.name}`);
-    renderModalQuickActions(tool);
+    dom.modal.setAttribute('aria-labelledby', 'modal-title');
+    dom.modal.removeAttribute('aria-label');
     dom.modalCategory.textContent = categoryLabel(tool.category);
     dom.modalTitle.textContent = tool.name;
 
@@ -1324,6 +1449,8 @@
 
     dom.modal.hidden = false;
     document.body.classList.add('modal-open');
+    setBackgroundInert(true);
+    renderModalQuickActions(tool);
     dom.modalBody.scrollTop = 0;
 
     requestAnimationFrame(() => {
@@ -1335,12 +1462,29 @@
     if (dom.modal.hidden) return;
     dom.modal.hidden = true;
     document.body.classList.remove('modal-open');
+    setBackgroundInert(false);
+    if (dom.modalCompareNotice) {
+      dom.modalCompareNotice.textContent = '';
+      dom.modalCompareNotice.hidden = true;
+    }
     state.activeToolId = null;
 
-    if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
-      state.lastFocusedElement.focus();
-    }
+    const target = state.lastFocusedElement;
     state.lastFocusedElement = null;
+    if (
+      target &&
+      target.isConnected &&
+      target.offsetParent !== null &&
+      typeof target.focus === 'function'
+    ) {
+      target.focus();
+    } else if (dom.emptyState && !dom.emptyState.hidden && dom.emptyResetBtn) {
+      dom.emptyResetBtn.focus();
+    } else if (dom.filterFavorites && dom.filterFavorites.checked) {
+      dom.filterFavorites.focus();
+    } else if (dom.searchInput) {
+      dom.searchInput.focus();
+    }
   }
 
   function getModalFocusableElements() {
@@ -1395,7 +1539,9 @@
   function syncPresetChipHighlight(rawIosText) {
     const trimmed = String(rawIosText || '').trim();
     for (const chip of dom.presetChips) {
-      chip.classList.toggle('is-active', chip.getAttribute('data-ios-preset') === trimmed);
+      const active = chip.getAttribute('data-ios-preset') === trimmed;
+      chip.classList.toggle('is-active', active);
+      chip.setAttribute('aria-pressed', active ? 'true' : 'false');
     }
   }
 
@@ -1414,6 +1560,11 @@
     syncPresetChipHighlight(rawUserIos);
 
     const userIosTuple = parseIosVersion(rawUserIos);
+    const checkKey = `${modelKey}|${userIosTuple ? userIosTuple.join('.') : 'invalid'}`;
+    if (checkKey === state.lastDeviceCheckKey) {
+      return;
+    }
+    state.lastDeviceCheckKey = checkKey;
 
     if (!userIosTuple) {
       dom.deviceCheckResults.innerHTML = `
@@ -1626,21 +1777,21 @@
       dom.filterFavorites.addEventListener('change', applyFiltersAndRender);
     }
 
-    dom.resetFiltersBtn.addEventListener('click', resetAllFilters);
-    dom.emptyResetBtn.addEventListener('click', resetAllFilters);
+    dom.resetFiltersBtn.addEventListener('click', () => resetAllFilters(false));
+    dom.emptyResetBtn.addEventListener('click', () => resetAllFilters(true));
 
     if (dom.compareBarClearBtn) {
-      dom.compareBarClearBtn.addEventListener('click', clearCompareSelection);
+      dom.compareBarClearBtn.addEventListener('click', () => clearCompareSelection('bar'));
     }
     if (dom.compareClearBtn) {
-      dom.compareClearBtn.addEventListener('click', clearCompareSelection);
+      dom.compareClearBtn.addEventListener('click', () => clearCompareSelection('table'));
     }
 
     if (dom.compareBarChips) {
       dom.compareBarChips.addEventListener('click', (event) => {
         const removeBtn = event.target.closest('[data-remove-compare]');
         if (!removeBtn) return;
-        removeCompareTool(removeBtn.getAttribute('data-remove-compare'));
+        removeCompareTool(removeBtn.getAttribute('data-remove-compare'), 'bar');
       });
     }
 
@@ -1648,7 +1799,7 @@
       dom.compareThead.addEventListener('click', (event) => {
         const removeBtn = event.target.closest('[data-remove-compare]');
         if (!removeBtn) return;
-        removeCompareTool(removeBtn.getAttribute('data-remove-compare'));
+        removeCompareTool(removeBtn.getAttribute('data-remove-compare'), 'table');
       });
     }
 

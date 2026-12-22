@@ -183,17 +183,17 @@
       "id": "worktweaks",
       "name": "WorkTweaks",
       "category": "customize",
-      "description_vi": "Ứng dụng tinh chỉnh MobileGestalt viết bằng SwiftUI gốc dựa trên cơ chế thoát sandbox worse_query, hỗ trợ sao lưu và khôi phục theo từng khóa (yêu cầu từ iOS 26.0).",
+      "description_vi": "Ứng dụng tinh chỉnh MobileGestalt viết bằng SwiftUI gốc dựa trên cơ chế thoát sandbox worse_query, hỗ trợ sao lưu và khôi phục theo từng khóa (hỗ trợ một phần iOS 18/26, đầy đủ iOS 27.0–27.3 beta 1).",
       "github_url": "https://github.com/adnan120hz/WorkTweaks",
       "homepage": null,
       "ios_min": "18.0",
-      "iphone11": null,
+      "iphone11": true,
       "license": "AGPL-3.0",
       "last_updated": "2026-12-21",
       "install_method_vi": "Sideload IPA chính thức từ GitHub Releases bằng AltStore hoặc SideStore với Apple ID của chính mình theo hướng dẫn trong repo.",
       "risk_vi": "Can thiệp MobileGestalt có nguy cơ gây lỗi hiển thị hoặc treo táo (bootloop) nếu áp dụng sai phiên bản; bắt buộc sao lưu trước và nắm rõ cách khôi phục theo hướng dẫn của repo.",
       "verified": true,
-      "source_note": "Kiểm chứng qua github_search_api ngày 2026-12-21. Nguồn ios_min: GitHub API description: MobileGestalt tweak app for iOS 26/27. Sửa 2026-12-22: README https://github.com/adnan120hz/WorkTweaks ghi \"MobileGestalt tweak app for iOS 18, 26 & 27\" và bảng build hỗ trợ bắt đầu iOS 18.0 (Partial), nên ios_min=18.0 thay 26.0 cũ."
+      "source_note": "Kiểm chứng qua github_search_api ngày 2026-12-21. Nguồn ios_min: GitHub API description: MobileGestalt tweak app for iOS 26/27. Sửa 2026-12-22: README https://github.com/adnan120hz/WorkTweaks ghi \"MobileGestalt tweak app for iOS 18, 26 & 27\" và bảng build hỗ trợ bắt đầu iOS 18.0 (Partial), nên ios_min=18.0 thay 26.0 cũ. Nguồn iphone11: README chính thức adnan120hz/WorkTweaks mục Sandbox info card ghi rõ nhận diện mẫu iPhone 11 (\"detected iPhone model (big notch for 11/12...)\", https://github.com/adnan120hz/WorkTweaks) cùng bảng build hỗ trợ iOS 18/26 (một phần) và iOS 27.0–27.3 beta 1 (đầy đủ; 27.3 beta 2+ đã bị vá), kết hợp trang Apple Support xác nhận iPhone 11 chạy được iOS 18/26/27 (https://support.apple.com/guide/iphone/iphone-models-compatible-with-ios-27-iphe3fa5df43/ios, kiểm 22/12/2026; chưa test trên iPhone 11 vật lý)."
     },
     {
       "id": "samae",
@@ -283,13 +283,13 @@
       "github_url": "https://github.com/Provenance-Emu/Provenance",
       "homepage": "https://provenance-emu.com",
       "ios_min": "16.0",
-      "iphone11": null,
+      "iphone11": true,
       "license": "BSD-style Provenance License (LICENSE.md; GitHub API trả NOASSERTION)",
       "last_updated": "2026-12-21",
       "install_method_vi": "Xem hướng dẫn cài chính thức trong repo/homepage hoặc sideload IPA chính thức từ GitHub Releases bằng AltStore/SideStore với Apple ID của chính mình.",
       "risk_vi": "Chỉ sử dụng BIOS và tệp ROM trò chơi mà bạn sở hữu hợp pháp; một số hệ máy nặng có thể cần kích hoạt JIT qua StikDebug/SideStore tùy phiên bản iOS.",
       "verified": true,
-      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. Nguồn ios_min: README chính thức Provenance-Emu/Provenance ghi \"badge iOS 16+\" (https://github.com/Provenance-Emu/Provenance, kiểm 2026-12-22). Nguồn ios_min: App Store chính thức \"Provenance App\" (seller Joseph Mattiello, id 1596862805) minimumOsVersion 16.0 cho bản hiện tại (https://apps.apple.com/app/id1596862805, kiểm 2026-12-22)."
+      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. Nguồn ios_min: README chính thức Provenance-Emu/Provenance ghi \"badge iOS 16+\" (https://github.com/Provenance-Emu/Provenance, kiểm 2026-12-22). Nguồn ios_min: App Store chính thức \"Provenance App\" (seller Joseph Mattiello, id 1596862805) minimumOsVersion 16.0 cho bản hiện tại (https://apps.apple.com/app/id1596862805, kiểm 2026-12-22). Nguồn iphone11: Wiki chính thức dẫn từ README ghi rõ \"Modern (iPhone 11 and newer): All systems run at full speed\" và \"Provenance requires iOS 16+, which supports iPhone 8 or later\" (https://wiki.provenance-emu.com/platforms-and-performance/performance-optimization và https://wiki.provenance-emu.com/platforms-and-performance/supported-systems, kiểm 22/12/2026; chưa test trên iPhone 11 vật lý)."
     },
     {
       "id": "utm",
@@ -299,13 +299,13 @@
       "github_url": "https://github.com/utmapp/UTM",
       "homepage": "https://getutm.app",
       "ios_min": "15.0",
-      "iphone11": null,
+      "iphone11": true,
       "license": "Apache-2.0",
       "last_updated": "2026-12-21",
       "install_method_vi": "Xem hướng dẫn cài chính thức trong repo/homepage để chọn phiên bản phù hợp hoặc sideload IPA chính thức từ GitHub Releases bằng Apple ID của chính mình.",
       "risk_vi": "Chỉ chạy hệ điều hành/tệp ảnh đĩa có bản quyền hợp pháp và tự sao lưu dữ liệu máy ảo; chế độ tăng tốc JIT có thể cần StikDebug hoặc SideStore tùy phiên bản iOS.",
       "verified": true,
-      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. Nguồn ios_min: README chính thức utmapp/UTM ghi \"Frontend designed from scratch for macOS 12+ and iOS 15+\" (https://github.com/utmapp/UTM, kiểm 2026-12-22)."
+      "source_note": "Kiểm chứng qua github_repos_api ngày 2026-12-21. Nguồn ios_min: README chính thức utmapp/UTM ghi \"Frontend designed from scratch for macOS 12+ and iOS 15+\" (https://github.com/utmapp/UTM, kiểm 2026-12-22). Nguồn iphone11: Tài liệu iOS chính thức của UTM ghi \"UTM works on all devices running iOS 15 or higher if jailbroken. UTM can also be run semi-tethered on non-jailbroken devices\" cùng bản UTM SE trên App Store không cần jailbreak (riêng Hypervisor chỉ hỗ trợ iPad chip M1 trở lên; https://docs.getutm.app/installation/ios/), kết hợp trang Apple Support xác nhận iPhone 11 hỗ trợ từ iOS 15 đến iOS 27 (https://support.apple.com/guide/iphone/iphone-models-compatible-with-ios-27-iphe3fa5df43/ios, kiểm 22/12/2026; chưa test trên iPhone 11 vật lý)."
     },
     {
       "id": "ish",
