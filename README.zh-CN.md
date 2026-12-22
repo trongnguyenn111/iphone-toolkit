@@ -1,12 +1,54 @@
+<div align="center">
+
+<img src="icons/icon-512.png" width="120" alt="iPhone Toolkit 图标">
+
 # iPhone Toolkit Việt Nam
+
+**只收录官方开源工具的 iPhone 工具目录——越南语文档，数据如实标注。**
 
 [English](README.md) | [Tiếng Việt](README.vi.md) | **中文**
 
-**iPhone Toolkit Việt Nam** 是官方开源 iPhone 工具的精选目录，附越南语文档。它帮助越南用户找到许可证透明的合法软件，并学会用自己的个人 Apple ID 安全侧载应用。
+[安全侧载指南](docs/sideload-an-toan.md) · [iCloud 安全](docs/an-toan-icloud.md) · [添加工具](docs/them-cong-cu.md) · [贡献指南](CONTRIBUTING.md) · [TikTok 脚本](docs/TIKTOK.md)
 
-> 📱 **56 个工具 · 8 个分类 · 越南语界面** — 无声调搜索、按你的 iOS 版本筛选、
-> 收藏、3 个工具并排对比，附安全侧载指南。
-> 没有官方来源的数据标注为 **"Chưa rõ"（未知）**——绝不猜测。
+[![stars](https://img.shields.io/github/stars/trongnguyenn111/iphone-toolkit?style=flat)](https://github.com/trongnguyenn111/iphone-toolkit/stargazers)
+[![license](https://img.shields.io/github/license/trongnguyenn111/iphone-toolkit?style=flat)](LICENSE)
+
+<img src="docs/demo/desktop-1200-demo.png" width="720" alt="iPhone Toolkit 桌面界面：56 个工具、收藏与 3 工具对比栏">
+
+<sub>由真实界面与数据自动渲染（Chromium 140，1200px）——不是真实 iPhone 的照片。移动端 390px：<a href="docs/demo/mobile-390-demo.png">docs/demo/mobile-390-demo.png</a>。</sub>
+
+</div>
+
+**iPhone Toolkit Việt Nam** 是 **56 个官方开源 iPhone 工具、8 个分类**的精选目录，
+附越南语文档：无声调搜索、按你的 iOS 版本筛选、收藏、3 个工具并排对比，以及用自己
+的个人 Apple ID 安全侧载的指南。没有官方来源的数据标注为 **"Chưa rõ"（未知）**——
+绝不猜测。
+
+## 安装
+
+| 平台 | 安装方式 | 状态 |
+|---|---|---|
+| iPhone（Safari） | 打开 Toolkit 页面，然后**分享 → 添加到主屏幕**（PWA，目录可离线使用） | 已在 Chromium headless 390px 测量；尚未在真实 iPhone 上测试 |
+| 任意电脑（本地） | 克隆仓库并启动静态服务器——命令见下 | 已在本地验证（schema 0 错误，56/56 链接 200） |
+| 工具本身 | 每个条目链接到工具的**官方**仓库/发布页；用你自己的 Apple ID 从那里安装 | 每个工具的许可证/iOS 数据见目录 |
+
+```bash
+git clone https://github.com/trongnguyenn111/iphone-toolkit.git
+cd iphone-toolkit
+python3 -m http.server 8000
+# 然后打开 http://localhost:8000
+```
+
+## 为什么用 iPhone Toolkit
+
+- **只收录官方来源。** 每个条目链接到原作者仓库并标注真实许可证——没有破解 IPA、
+  没有共享企业证书、没有 hack 脚本/key。
+- **数据如实。** `ios_min` 有官方来源 47/56 条，iPhone 11 支持有来源 7/56 条；其余
+  标注 **"Chưa rõ"** 而不是猜测，有来源的条目都记录来源 URL + 检查日期。
+- **为越南用户而做。** 无声调搜索（`gia lap` 找到 `giả lập`）、越南语安全侧载与
+  iCloud 安全指南、每个工具的风险说明。
+- **可离线使用。** PWA 预缓存整个目录（56/56 个工具，0 个 CDN 请求）；只有工具的
+  下载链接需要网络。
 
 ## 1 分钟上手 🚀
 

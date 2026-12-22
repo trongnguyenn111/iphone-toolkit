@@ -1,12 +1,56 @@
+<div align="center">
+
+<img src="icons/icon-512.png" width="120" alt="iPhone Toolkit icon">
+
 # iPhone Toolkit Việt Nam
+
+**The Vietnamese, open-source-only directory of iPhone tools — with honest data.**
 
 **English** | [Tiếng Việt](README.vi.md) | [中文](README.zh-CN.md)
 
-**iPhone Toolkit Việt Nam** is a curated directory of official open-source iPhone tools with Vietnamese documentation. It helps Vietnamese users find legitimate software with transparent licenses and learn how to sideload apps safely using their own personal Apple ID.
+[Safe sideloading guide](docs/sideload-an-toan.md) · [iCloud safety](docs/an-toan-icloud.md) · [Add a tool](docs/them-cong-cu.md) · [Contributing](CONTRIBUTING.md) · [TikTok script](docs/TIKTOK.md)
 
-> 📱 **56 tools · 8 categories · Vietnamese UI** — accent-insensitive search, filter by your iOS version,
-> favorites, compare 3 tools side by side, plus a safe-sideloading guide.
-> Data without an official source is marked **"Chưa rõ" (unknown)** — never guessed.
+[![stars](https://img.shields.io/github/stars/trongnguyenn111/iphone-toolkit?style=flat)](https://github.com/trongnguyenn111/iphone-toolkit/stargazers)
+[![license](https://img.shields.io/github/license/trongnguyenn111/iphone-toolkit?style=flat)](LICENSE)
+
+<img src="docs/demo/desktop-1200-demo.png" width="720" alt="iPhone Toolkit desktop UI: 56 tools, favorites and a 3-tool compare bar">
+
+<sub>Rendered headlessly (Chromium 140, 1200px) from the real UI and data — not a photo of a physical iPhone. Mobile 390px: <a href="docs/demo/mobile-390-demo.png">docs/demo/mobile-390-demo.png</a>.</sub>
+
+</div>
+
+**iPhone Toolkit Việt Nam** is a curated directory of **56 official open-source iPhone tools
+in 8 categories** with Vietnamese documentation: accent-insensitive search, filter by your
+iOS version, favorites, compare 3 tools side by side, and a safe-sideloading guide for
+signing apps with your own personal Apple ID. Data without an official source is marked
+**"Chưa rõ" (unknown)** — never guessed.
+
+## Install
+
+| Platform | How to install | Status |
+|---|---|---|
+| iPhone (Safari) | Open the Toolkit page, then **Share → Add to Home Screen** (PWA, catalog works offline) | Measured on Chromium headless 390px; not yet tested on a real iPhone |
+| Any computer (local) | Clone the repo and serve it statically — commands below | Verified locally (schema 0 errors, 56/56 links 200) |
+| The tools themselves | Each entry links to the tool's **official** repository/release; install from there with your own Apple ID | Per-tool license/iOS data in the catalog |
+
+```bash
+git clone https://github.com/trongnguyenn111/iphone-toolkit.git
+cd iphone-toolkit
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
+
+## Why iPhone Toolkit
+
+- **Official sources only.** Every entry links to the original author's repository with its
+  real license — no cracked IPAs, no shared enterprise certificates, no hack scripts/keys.
+- **Honest data.** `ios_min` has an official source for 47/56 entries and iPhone 11 support
+  for 7/56; the rest say **"Chưa rõ"** instead of guessing, with source URL + check date
+  recorded for every sourced entry.
+- **Built for Vietnamese users.** Accent-insensitive search (`gia lap` finds `giả lập`),
+  Vietnamese guides for safe sideloading and iCloud safety, and clear risk notes per tool.
+- **Works offline.** The PWA precaches the whole catalog (56/56 tools, 0 CDN requests);
+  only the tools' download links need a network connection.
 
 ## Try it in 1 minute 🚀
 

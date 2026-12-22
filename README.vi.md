@@ -1,12 +1,55 @@
+<div align="center">
+
+<img src="icons/icon-512.png" width="120" alt="Biểu tượng iPhone Toolkit">
+
 # iPhone Toolkit Việt Nam
+
+**Danh mục công cụ iPhone chỉ gồm mã nguồn mở chính thức, tài liệu tiếng Việt, dữ liệu trung thực.**
 
 [English](README.md) | **Tiếng Việt** | [中文](README.zh-CN.md)
 
-**iPhone Toolkit Việt Nam** là danh mục tổng hợp các công cụ iPhone mã nguồn mở chính thức đi kèm hệ thống tài liệu hướng dẫn bằng tiếng Việt. Dự án giúp người dùng Việt Nam dễ dàng tìm kiếm phần mềm hợp pháp, minh bạch giấy phép và tìm hiểu cách sideload ứng dụng an toàn bằng chính tài khoản Apple ID cá nhân của mình.
+[Hướng dẫn sideload an toàn](docs/sideload-an-toan.md) · [An toàn iCloud](docs/an-toan-icloud.md) · [Thêm công cụ](docs/them-cong-cu.md) · [Đóng góp](CONTRIBUTING.md) · [Kịch bản TikTok](docs/TIKTOK.md)
 
-> 📱 **56 công cụ · 8 nhóm · tiếng Việt** — tìm không dấu, lọc theo iOS của máy,
-> yêu thích, so sánh 3 công cụ cạnh nhau, kèm hướng dẫn sideload an toàn.
-> Dữ liệu chưa có nguồn chính thức thì ghi **"Chưa rõ"**, không đoán.
+[![stars](https://img.shields.io/github/stars/trongnguyenn111/iphone-toolkit?style=flat)](https://github.com/trongnguyenn111/iphone-toolkit/stargazers)
+[![license](https://img.shields.io/github/license/trongnguyenn111/iphone-toolkit?style=flat)](LICENSE)
+
+<img src="docs/demo/desktop-1200-demo.png" width="720" alt="Giao diện iPhone Toolkit trên máy tính: 56 công cụ, yêu thích và thanh so sánh 3 công cụ">
+
+<sub>Render tự động (Chromium 140, 1200px) từ giao diện và dữ liệu thật — không phải ảnh chụp iPhone thật. Bản điện thoại 390px: <a href="docs/demo/mobile-390-demo.png">docs/demo/mobile-390-demo.png</a>.</sub>
+
+</div>
+
+**iPhone Toolkit Việt Nam** là danh mục **56 công cụ iPhone mã nguồn mở chính thức thuộc
+8 nhóm** kèm tài liệu tiếng Việt: tìm không dấu, lọc theo iOS của máy, yêu thích, so sánh
+3 công cụ cạnh nhau và hướng dẫn sideload an toàn bằng chính Apple ID cá nhân của bạn.
+Dữ liệu chưa có nguồn chính thức thì ghi **"Chưa rõ"** — không đoán.
+
+## Cài đặt
+
+| Nền tảng | Cách cài | Trạng thái |
+|---|---|---|
+| iPhone (Safari) | Mở trang Toolkit, rồi **Chia sẻ → Thêm vào Màn hình chính** (PWA, danh mục dùng offline) | Đã đo trên Chromium headless 390px; chưa test trên iPhone thật |
+| Mọi máy tính (local) | Clone repo rồi chạy server tĩnh — lệnh bên dưới | Đã kiểm chứng local (schema 0 lỗi, 56/56 link 200) |
+| Bản thân các công cụ | Mỗi mục link tới repo/bản phát hành **chính thức** của công cụ; cài từ đó bằng Apple ID của bạn | Giấy phép/iOS từng công cụ ghi trong danh mục |
+
+```bash
+git clone https://github.com/trongnguyenn111/iphone-toolkit.git
+cd iphone-toolkit
+python3 -m http.server 8000
+# rồi mở http://localhost:8000
+```
+
+## Vì sao iPhone Toolkit
+
+- **Chỉ nguồn chính thức.** Mỗi mục link tới repo của tác giả gốc kèm giấy phép thật —
+  không IPA bẻ khóa, không chứng chỉ doanh nghiệp dùng chung, không script/key hack.
+- **Dữ liệu trung thực.** `ios_min` có nguồn chính thức 47/56 mục, hỗ trợ iPhone 11 có
+  nguồn 7/56; phần còn lại ghi **"Chưa rõ"** thay vì đoán, mục nào có nguồn đều ghi URL
+  nguồn + ngày kiểm.
+- **Làm cho người Việt.** Tìm không dấu (`gia lap` ra `giả lập`), hướng dẫn tiếng Việt về
+  sideload an toàn và an toàn iCloud, ghi rõ rủi ro từng công cụ.
+- **Dùng offline được.** PWA precache toàn bộ danh mục (56/56 công cụ, 0 request CDN);
+  chỉ link tải công cụ mới cần mạng.
 
 ## Dùng thử trong 1 phút 🚀
 
