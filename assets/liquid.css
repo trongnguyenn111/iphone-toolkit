@@ -1,4 +1,4 @@
-/* Liquid Glass — nền đen, accent màu cyan/tím/hồng/cam */
+/* Liquid Glass — nền đen thuần #000, accent màu cyan/tím/hồng/cam */
 :root{
  --glass-bg:rgba(255,255,255,.07);--glass-bg2:rgba(255,255,255,.12);
  --glass-brd:rgba(103,232,249,.32);--glass-hi:rgba(255,255,255,.55);
@@ -6,15 +6,8 @@
  --grad:linear-gradient(120deg,#06b6d4,#8b5cf6 52%,#ec4899);
  --grad-warm:linear-gradient(120deg,#f59e0b,#ec4899 55%,#8b5cf6);
 }
-html,body{overflow-x:clip}
-body{background:#000!important;color:#f4f4f5!important;
- background-image:
-  radial-gradient(55% 38% at 12% 0%,rgba(34,211,238,.34),transparent 62%),
-  radial-gradient(50% 36% at 88% 8%,rgba(167,139,250,.32),transparent 62%),
-  radial-gradient(45% 32% at 78% 55%,rgba(244,114,182,.20),transparent 65%),
-  radial-gradient(42% 30% at 8% 72%,rgba(251,146,60,.16),transparent 65%),
-  radial-gradient(60% 40% at 50% 110%,rgba(139,92,246,.22),transparent 65%)!important;
- background-attachment:fixed}
+html,body{overflow-x:clip;background:#000!important}
+body{background:#000!important;background-image:none!important;color:#f4f4f5!important}
 ::selection{background:#ec4899;color:#fff}
 *{accent-color:#8b5cf6}
 :focus-visible{outline:2px solid var(--cyan)!important;outline-offset:2px}
@@ -74,7 +67,7 @@ a:hover{color:#f9a8d4!important}
 /* Ảnh/icon giữ màu thật */
 img,.brand-icon,.logo{filter:saturate(1.12) contrast(1.03)!important;border-radius:24px}
 .brand-icon,.logo{box-shadow:0 0 26px rgba(139,92,246,.5)}
-.ambient-bg{background:radial-gradient(40% 30% at 15% 10%,rgba(34,211,238,.35),transparent 65%),radial-gradient(40% 30% at 85% 20%,rgba(236,72,153,.28),transparent 65%),radial-gradient(45% 35% at 55% 85%,rgba(139,92,246,.3),transparent 65%)!important}
+.ambient-bg{display:none!important;background:#000!important;background-image:none!important}
 
 @media (max-width:480px){
  .glass-panel,.hero-card,.stat-card,.count-box,.stack-card,.snap-story,.card,.step,.tool-card,.controls-card,.section-card{border-radius:22px!important}
