@@ -1,132 +1,124 @@
 # iPhone Toolkit Việt Nam
 
-**iPhone Toolkit Việt Nam** là danh mục tổng hợp các công cụ iPhone mã nguồn mở chính thức đi kèm hệ thống tài liệu hướng dẫn bằng tiếng Việt. Dự án giúp người dùng Việt Nam dễ dàng tìm kiếm phần mềm hợp pháp, minh bạch giấy phép và tìm hiểu cách sideload ứng dụng an toàn bằng chính tài khoản Apple ID cá nhân của mình.
+**English** | [Tiếng Việt](README.vi.md) | [中文](README.zh-CN.md)
 
-> 📱 **56 công cụ · 8 nhóm · tiếng Việt** — tìm không dấu, lọc theo iOS của máy,
-> yêu thích, so sánh 3 công cụ cạnh nhau, kèm hướng dẫn sideload an toàn.
-> Dữ liệu chưa có nguồn chính thức thì ghi **"Chưa rõ"**, không đoán.
+**iPhone Toolkit Việt Nam** is a curated directory of official open-source iPhone tools with Vietnamese documentation. It helps Vietnamese users find legitimate software with transparent licenses and learn how to sideload apps safely using their own personal Apple ID.
 
-## Dùng thử trong 1 phút 🚀
+> 📱 **56 tools · 8 categories · Vietnamese UI** — accent-insensitive search, filter by your iOS version,
+> favorites, compare 3 tools side by side, plus a safe-sideloading guide.
+> Data without an official source is marked **"Chưa rõ" (unknown)** — never guessed.
 
-1. Mở trang Toolkit trên Safari (bản web) hoặc chạy local theo mục *Cách chạy local* bên dưới.
-2. Gõ thử `gia lap` (không dấu) → chọn **iOS của máy bạn** để lọc đúng máy.
-3. Bấm vào một công cụ xem link chính thức/giấy phép/rủi ro; bấm tim để lưu **Yêu thích**.
-4. Chọn tối đa **3 công cụ** để **So sánh** cạnh nhau trước khi quyết định cài.
-5. **Cài như app:** Safari → **Chia sẻ → Thêm vào MH chính** (PWA, dùng offline phần danh mục).
+## Try it in 1 minute 🚀
 
-Muốn quay video giới thiệu? Kịch bản sẵn 30–45 giây: [docs/TIKTOK.md](docs/TIKTOK.md).
+1. Open the Toolkit page in Safari (web version) or run it locally as described under *Running locally* below.
+2. Type `gia lap` (no diacritics) → pick **your iOS version** to filter for your device.
+3. Tap a tool to see its official link/license/risks; tap the heart to save it to **Favorites**.
+4. Pick up to **3 tools** to **Compare** side by side before deciding to install.
+5. **Install like an app:** Safari → **Share → Add to Home Screen** (PWA, catalog works offline).
 
-## Tính năng và phạm vi dự án
+Want to record an intro video? Ready-made 30–45 second script: [docs/TIKTOK.md](docs/TIKTOK.md) (Vietnamese).
 
-Ở mức phạm vi nội dung và dữ liệu, dự án tập trung vào các phần sau (cách trình bày giao diện cụ thể có thể thay đổi tùy theo bản triển khai thực tế):
+## Features and project scope
 
-- **Tra cứu danh mục công cụ:** Tổng hợp danh sách các công cụ mã nguồn mở dành cho iPhone từ tệp dữ liệu `data/tools.json`.
-- **Tìm kiếm không dấu & lọc theo iOS của máy:** Hỗ trợ tìm tiếng Việt không dấu (ví dụ gõ `gia lap` ra các công cụ `giả lập`), lọc theo phiên bản iOS hiện có của thiết bị (giữ lại các mục chưa rõ `ios_min` kèm nhãn `? iOS chưa xác minh`) và hiển thị bộ đếm kết quả trực tiếp.
-- **Yêu thích & So sánh công cụ cạnh nhau:** Đánh dấu yêu thích từng công cụ lưu cục bộ bằng `localStorage`, lọc nhanh **Chỉ yêu thích**, và chọn tối đa **3 công cụ** để so sánh trực tiếp cạnh nhau theo bảng (nhóm, iOS tối thiểu, iPhone 11, giấy phép, cách cài, rủi ro, ngày cập nhật, liên kết chính thức) kèm nút xóa lựa chọn và trạng thái rỗng tiếng Việt rõ ràng.
-- **Thông tin giấy phép và yêu cầu hệ thống:** Cung cấp thông tin về giấy phép mã nguồn mở, nguồn phát hành chính thức và yêu cầu hệ điều hành iOS (khi được tác giả gốc công bố).
-- **Hướng dẫn sideload an toàn:** Tài liệu giải thích nguyên tắc ký và cài đặt ứng dụng bằng Apple ID chính chủ, giảm thiểu rủi ro cho thiết bị.
-- **Bảo mật tài khoản iCloud / Apple ID:** Hướng dẫn nhận biết dấu hiệu đăng nhập trái phép, xử lý khi mất máy và phòng tránh liên kết lừa đảo.
-- **Mở rộng bởi cộng đồng:** Quy chuẩn rõ ràng để người dùng đóng góp, kiểm chứng và bổ sung công cụ mã nguồn mở mới vào danh mục.
+In terms of content and data scope, the project focuses on the following (the exact UI presentation may change depending on the actual deployment):
 
-## Minh họa giao diện
+- **Tool catalog lookup:** A directory of open-source iPhone tools stored in `data/tools.json`.
+- **Accent-insensitive search & iOS filter:** Vietnamese search without diacritics (e.g. typing `gia lap` finds `giả lập` / emulator tools), filtering by your device's iOS version (entries with unknown `ios_min` are kept with a `? iOS chưa xác minh` label) and a live result counter.
+- **Favorites & side-by-side comparison:** Mark tools as favorites stored locally in `localStorage`, quick **Favorites only** filter, and pick up to **3 tools** to compare in a table (category, minimum iOS, iPhone 11, license, install method, risks, last updated, official link) with a clear-selection button and clear Vietnamese empty states.
+- **License and system-requirement info:** Open-source license, official release source, and iOS requirements (when published by the original author).
+- **Safe sideloading guide:** Documentation explaining how to sign and install apps with your own Apple ID, minimizing risk to your device.
+- **iCloud / Apple ID account safety:** How to spot unauthorized sign-ins, what to do if you lose your device, and how to avoid phishing links.
+- **Community-extensible:** Clear standards for contributing, verifying, and adding new open-source tools to the directory.
 
-> **Ghi chú trung thực:** Các ảnh dưới đây được chụp tự động bằng trình duyệt **Chromium 140 headless** khi render trực tiếp `index.html` với dữ liệu thật `data/tools.json` ở khung nhìn desktop (`1200px`) và di động (`390px`) — không phải ảnh chụp từ iPhone vật lý.
+## UI screenshots
 
-### Giao diện desktop (1200px — 56 công cụ, Yêu thích & thanh So sánh 3/3)
+> **Honest note:** The images below were captured automatically with **Chromium 140 headless** rendering `index.html` directly with the real `data/tools.json` data at desktop (`1200px`) and mobile (`390px`) viewports — not screenshots from a physical iPhone.
 
-![Giao diện desktop iPhone Toolkit Việt Nam với 56 công cụ, yêu thích và thanh so sánh 3 công cụ](docs/demo/desktop-1200-demo.png)
+### Desktop UI (1200px — 56 tools, Favorites & 3/3 compare bar)
 
-### Giao diện di động 390px (tìm không dấu `gia lap` + lọc `iOS 16.7` + Yêu thích & So sánh)
+![iPhone Toolkit Việt Nam desktop UI with 56 tools, favorites and a 3-tool compare bar](docs/demo/desktop-1200-demo.png)
 
-![Giao diện di động 390px tìm không dấu gia lap, lọc iOS 16.7, yêu thích và so sánh](docs/demo/mobile-390-demo.png)
+### Mobile UI 390px (accent-insensitive search `gia lap` + `iOS 16.7` filter + Favorites & Compare)
 
-## Cách chạy local
+![Mobile UI 390px with accent-insensitive search gia lap, iOS 16.7 filter, favorites and compare](docs/demo/mobile-390-demo.png)
 
-Dự án được xây dựng dưới dạng trang web tĩnh, không yêu cầu cài đặt hệ quản trị cơ sở dữ liệu phức tạp:
+## Running locally
 
-1. **Cách mở trực tiếp:** Mở tệp HTML chính của dự án bằng trình duyệt web trên máy tính.
-2. **Cách chạy qua máy chủ tĩnh (khuyên dùng):** Mở cửa sổ dòng lệnh (Terminal) tại thư mục gốc của dự án và chạy một máy chủ tĩnh đơn giản, ví dụ với Python:
+This is a static website; no complex database setup is required:
+
+1. **Open directly:** Open the project's main HTML file in a web browser on your computer.
+2. **Static server (recommended):** Open a terminal in the project root and run a simple static server, e.g. with Python:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Sau đó mở trình duyệt và truy cập địa chỉ `http://localhost:8000`.
+Then open `http://localhost:8000` in your browser.
 
-> **Ghi chú:** Một số trình duyệt hiện đại sẽ chặn việc đọc tệp dữ liệu cục bộ (chẳng hạn chặn tải `data/tools.json` do chính sách bảo mật khi mở trực tiếp qua đường dẫn tệp trên máy). Nếu danh mục không hiển thị dữ liệu khi mở trực tiếp, hãy sử dụng cách chạy máy chủ tĩnh ở trên.
+> **Note:** Some modern browsers block reading local data files (e.g. loading `data/tools.json` is blocked by security policy when opening via a local file path). If the catalog shows no data when opened directly, use the static-server method above.
 
-## Cấu trúc thư mục
+## Directory structure
 
-Các tệp tài liệu và dữ liệu chính trong dự án bao gồm:
+The main documentation and data files in the project:
 
-- `README.md` — Giới thiệu tổng quan dự án, ảnh minh họa giao diện, hướng dẫn chạy local và cảnh báo an toàn.
-- `CHANGELOG.md` — Lịch sử thay đổi và số liệu kiểm chứng qua từng mốc cập nhật.
-- `VERDICT.md` — Báo cáo kiểm chứng độc lập, số đo render 390px và các hạng mục còn tồn đọng.
-- `CONTRIBUTING.md` — Quy định, tiêu chí kiểm chứng và hướng dẫn đóng góp cho dự án.
-- `LICENSE` — Toàn văn giấy phép MIT của dự án.
-- `docs/` — Thư mục chứa tài liệu hướng dẫn tiếng Việt và ảnh minh họa giao diện (`docs/demo/`):
-  - `docs/sideload-an-toan.md` — Hướng dẫn nguyên tắc và các hướng sideload an toàn.
-  - `docs/an-toan-icloud.md` — Hướng dẫn bảo vệ tài khoản Apple ID và an toàn iCloud.
-  - `docs/them-cong-cu.md` — Cấu trúc dữ liệu (schema) và quy tắc thêm công cụ mới.
-- `data/tools.json` — Tệp dữ liệu lưu trữ danh mục công cụ mã nguồn mở.
+- `README.md` / `README.vi.md` / `README.zh-CN.md` — Project overview (English / Tiếng Việt / 中文), UI screenshots, local-run instructions and safety warnings.
+- `CHANGELOG.md` — Change history and verification numbers for each update milestone.
+- `VERDICT.md` — Independent verification report, 390px render measurements and remaining items.
+- `CONTRIBUTING.md` — Rules, verification criteria and contribution guide.
+- `LICENSE` — Full text of the project's MIT license.
+- `docs/` — Vietnamese guides and UI screenshots (`docs/demo/`):
+  - `docs/sideload-an-toan.md` — Safe sideloading principles and methods.
+  - `docs/an-toan-icloud.md` — Protecting your Apple ID and iCloud safety.
+  - `docs/them-cong-cu.md` — Data structure (schema) and rules for adding new tools.
+- `data/tools.json` — The open-source tool catalog data file.
 
-## Tài liệu
+## Documentation
 
-- [Hướng dẫn Sideload an toàn trên iPhone](docs/sideload-an-toan.md)
-- [Bảo vệ tài khoản Apple ID và an toàn iCloud](docs/an-toan-icloud.md)
-- [Hướng dẫn thêm công cụ vào danh mục](docs/them-cong-cu.md)
-- [Hướng dẫn đóng góp cho dự án](CONTRIBUTING.md)
+- [Safe sideloading on iPhone](docs/sideload-an-toan.md) (Vietnamese)
+- [Protecting your Apple ID and iCloud safety](docs/an-toan-icloud.md) (Vietnamese)
+- [Adding tools to the catalog](docs/them-cong-cu.md) (Vietnamese)
+- [Contribution guide](CONTRIBUTING.md) (Vietnamese)
 
-## Đóng góp
+## Contributing
 
-Dự án hoan nghênh mọi đóng góp từ cộng đồng nhằm cải thiện tài liệu tiếng Việt hoặc bổ sung thêm các công cụ iPhone mã nguồn mở chính thức, có giấy phép rõ ràng. Trước khi gửi thay đổi, vui lòng đọc kỹ quy định chung tại [CONTRIBUTING.md](CONTRIBUTING.md) và cấu trúc dữ liệu danh mục tại [docs/them-cong-cu.md](docs/them-cong-cu.md).
+Contributions that improve the Vietnamese documentation or add official open-source iPhone tools with clear licenses are welcome. Before submitting changes, please read [CONTRIBUTING.md](CONTRIBUTING.md) and the catalog data structure in [docs/them-cong-cu.md](docs/them-cong-cu.md).
 
-## Cảnh báo an toàn khi sideload
+## Sideloading safety warnings
 
-Khi cài đặt ứng dụng ngoài App Store (sideload), hãy luôn tuân thủ các nguyên tắc an toàn cơ bản sau:
+When installing apps outside the App Store (sideloading), always follow these basic safety principles:
 
-- **Chỉ dùng Apple ID của chính mình:** Tự ký ứng dụng bằng tài khoản cá nhân; tuyệt đối không đăng nhập Apple ID dùng chung của người lạ lên thiết bị.
-- **Bảo vệ mật khẩu:** Chỉ nhập mật khẩu Apple ID trực tiếp trong ứng dụng chính thức của công cụ hỗ trợ ký hoặc kênh chính thức của Apple; không gửi mật khẩu hay mã xác thực cho bất kỳ ai.
-- **Nói không với nguồn không chính thống:** Không sử dụng chứng chỉ doanh nghiệp dùng chung, không cài đặt tệp IPA bẻ khóa (cracked/mod) hoặc tải từ nguồn không rõ xuất xứ.
-- **Giới hạn ký miễn phí:** Khi ký bằng Apple ID miễn phí, ứng dụng thường cần được ký lại sau khoảng 7 ngày và giới hạn tối đa 3 ứng dụng hoạt động cùng lúc trên thiết bị (các giới hạn này có thể thay đổi theo chính sách của Apple, hãy kiểm tra tài liệu chính thức).
-- **Trách nhiệm sử dụng:** Luôn kiểm tra kỹ kho mã nguồn và trang phát hành chính thức của từng công cụ trước khi cài đặt. Người dùng tự chịu trách nhiệm với mọi thao tác thực hiện trên thiết bị của mình.
+- **Only use your own Apple ID:** Sign apps with your personal account; never sign in with a stranger's shared Apple ID on your device.
+- **Protect your password:** Only enter your Apple ID password directly in the official signing tool app or Apple's official channels; never send your password or verification codes to anyone.
+- **Say no to unofficial sources:** Do not use shared enterprise certificates, do not install cracked/mod IPAs, and do not download from unknown sources.
+- **Free-signing limits:** With a free Apple ID, apps typically need re-signing after about 7 days and at most 3 apps can be active at once on the device (these limits may change with Apple policy; check official documentation).
+- **Your responsibility:** Always verify each tool's official repository and release page carefully before installing. You are responsible for everything you do on your own device.
 
-Xem hướng dẫn chi tiết tại [docs/sideload-an-toan.md](docs/sideload-an-toan.md).
+See the detailed guide at [docs/sideload-an-toan.md](docs/sideload-an-toan.md) (Vietnamese).
 
-## Câu hỏi thường gặp
+## FAQ
 
-- **Toolkit có cài app hộ không?** Không — đây là danh mục tra cứu + hướng dẫn; bạn tự cài từ link chính thức của từng công cụ.
-- **Sao nhiều mục ghi "Chưa rõ" iPhone 11/iOS?** Vì tác giả gốc chưa công bố nguồn chính thức; dự án không suy đoán, mục nào có nguồn đều ghi URL + ngày kiểm.
-- **Sideload có mất bảo hành/khóa máy không?** Ký bằng Apple ID của chính bạn là đường chính thức cho nhà phát triển; tránh IPA bẻ khóa/chứng chỉ dùng chung. Ký miễn phí thường ~7 ngày ký lại, tối đa 3 app.
-- **Dùng offline được không?** Có, phần danh mục PWA đã precache; link tải công cụ vẫn cần mạng.
-- **Đã test trên iPhone thật chưa?** Chưa đầy đủ — mới đo Chromium headless 390px, xem mục *Trạng thái dữ liệu & PWA* cuối trang.
+- **Does the Toolkit install apps for me?** No — it is a lookup catalog + guide; you install from each tool's official link yourself.
+- **Why do many entries say "Chưa rõ" (unknown) for iPhone 11/iOS?** Because the original author has not published an official source; the project does not guess, and every sourced entry records the URL + check date.
+- **Will sideloading void my warranty / lock my device?** Signing with your own Apple ID is the official developer path; avoid cracked IPAs/shared certificates. Free signing usually means re-signing every ~7 days, max 3 apps.
+- **Does it work offline?** Yes, the PWA catalog is precached; tool download links still need a network connection.
+- **Has it been tested on a real iPhone?** Not fully — only measured on Chromium headless 390px; see *Data & PWA status* at the end of this page.
 
-## Giấy phép
+## License
 
-Dự án được phát hành theo giấy phép **MIT**. Xem chi tiết tại tệp [LICENSE](LICENSE).
+This project is released under the **MIT** license. See [LICENSE](LICENSE) for details.
 
----
+## Data & PWA status (verified 22/12/2026)
 
-## English summary
-
-- **About:** **iPhone Toolkit Việt Nam** is a curated directory of official open-source iPhone tools accompanied by Vietnamese documentation. It helps Vietnamese users find legitimate software with transparent licenses and learn how to sideload safely using their own personal Apple ID.
-- **Running locally:** This is a static web project. You can open the main HTML file directly in a browser, or run a simple static file server from the project root (for example, `python3 -m http.server 8000` and open `http://localhost:8000`) if your browser blocks local data requests to `data/tools.json`.
-- **Contributing:** Community contributions for verified, official open-source tools and documentation improvements are welcome. Cracked IPAs, pirated ROMs, and shared enterprise certificates are strictly prohibited. Please review [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/them-cong-cu.md](docs/them-cong-cu.md) before opening a Pull Request.
-- **Safety notice:** Always sign apps with your own Apple ID, enter your password only inside official channels/apps, and never use shared certificates or modified IPAs. Free Apple ID signing typically requires re-signing approximately every 7 days and allows up to 3 active apps at a time (subject to change according to Apple policies; always check official documentation). Use all third-party tools at your own responsibility after verifying official sources. Details (in Vietnamese) are available in [docs/sideload-an-toan.md](docs/sideload-an-toan.md).
-- **License:** Distributed under the MIT License. See [LICENSE](LICENSE) for full text.
-
-## Trạng thái dữ liệu & PWA (kiểm chứng 22/12/2026)
-
-- Danh mục: **56 công cụ / 8 nhóm** (`sideload`: 12, `emulator`: 10, `productivity`: 7, `media`: 6, `files`: 6, `customize`: 5, `safety`: 5, `developer`: 5) trong `data/tools.json`, validate theo `data/schema.json` (Draft 2020-12): **0 lỗi**, **56/56** `id` và `github_url` duy nhất.
-- `ios_min` có nguồn chính thức: **47/56 mục** (đã rà lại đủ **9/9** mục `null` ngày 22/12/2026; cả **9/56 mục giữ `null`** vì là công cụ máy tính/CLI, ứng dụng web, nguồn dữ liệu AltStore/SideStore hoặc danh sách tham khảo không có `ios_min` chính thức — không đoán).
-- `iphone11` có nguồn chính thức kiểm chứng từ README/Wiki/tài liệu iOS chính thức của repo & Apple Support (không suy đoán từ `ios_min`): **7/56 mục** (đã rà lại đủ **52/52** mục `null` ngày 22/12/2026, bổ sung **+3** mục mới có nguồn: `Provenance`, `UTM`, `WorkTweaks`, bên cạnh `PojavLauncher`, `Misaka`, `Amethyst (iOS)`, `TrollStore`; tất cả đều ghi URL nguồn + ngày kiểm trong `source_note`). **49/56 mục giữ `null`** kèm nhãn giao diện **Chưa rõ** — và toàn bộ danh mục **chưa test trên Safari / iPhone vật lý thật**.
-- Tìm kiếm, lọc, yêu thích & so sánh: hỗ trợ tìm tiếng Việt không dấu (`gia lap` khớp `giả lập` = **11/56**), lọc `iOS của máy bạn` (`#filter-ios`, giữ nguyên 9 mục chưa rõ `ios_min` kèm nhãn `? iOS chưa xác minh`), lọc `Chỉ hỗ trợ iPhone 11` (**7/56**), đánh dấu **Yêu thích** lưu bằng `localStorage` + lọc **Chỉ yêu thích**, và **So sánh tối đa 3 công cụ cạnh nhau** đủ 8 nhóm thông số (nhóm, iOS tối thiểu, iPhone 11, giấy phép, cách cài, rủi ro, cập nhật, liên kết) kèm nút **Xóa lựa chọn**, cảnh báo giới hạn ngay trong cả thanh so sánh lẫn modal chi tiết, và trạng thái rỗng tiếng Việt rõ ràng.
-- Khả năng tiếp cận (a11y) & bàn phím: chuẩn hóa `aria-labelledby="modal-title"`, khóa nền `aria-hidden="true"` + `inert` khi mở modal, `#modal-body` hỗ trợ cuộn bằng bàn phím (`tabindex="0"`), khôi phục tiêu điểm an toàn khi đóng modal hoặc bỏ yêu thích trong bộ lọc yêu thích; bảng so sánh gắn `<caption>` + `id`/`headers` trên **24/24** ô `<td>` và giữ tiêu điểm hợp lý khi xóa chip/cột/xóa lựa chọn; tách vùng `aria-live` khỏi lưới 56 thẻ và thanh nút tương tác; đồng bộ `aria-pressed` cho **6/6** nút chọn nhanh iOS và nâng độ rõ viền `:focus-visible`.
-- Kiểm thử render 390px trên trình duyệt **Chromium 140.0.7339.16** headless (khung nhìn `390×844` DPR 2):
-  - Trạng thái mặc định: `scrollWidth = 390px`, **0 phần tử tràn ngang**, **248/248** vùng chạm đạt `>= 44px`, **7/7** ô nhập/chọn đạt cỡ chữ `16px` (cao `48px`, tránh auto-zoom iOS), **0 lỗi console**, **0 request mạng ngoài / CDN**.
-  - Trạng thái so sánh 3 công cụ cạnh nhau (`390×844`): `scrollWidth = 390px`, **0 phần tử tràn ngang**, **260/260** vùng chạm đạt `>= 44px`, **0 lỗi console**.
-  - **Giới hạn kiểm thử:** Mới kiểm thử trên Chromium 140 headless (Linux), **chưa test trên trình duyệt Safari hay iPhone vật lý thật** (gồm cài đặt PWA "Thêm vào MH chính" và kiểm chứng thực tế trên máy iPhone 11).
-- Hiệu năng & offline (PWA): dùng `Intl.Collator('vi')` tính sẵn 3 thứ tự sắp xếp khi nạp dữ liệu, gắn sẵn 56 thẻ công cụ và chỉ bật/tắt `hidden` khi lọc (chỉ sắp xếp lại DOM khi đổi kiểu sắp xếp) và cập nhật cục bộ nút thẻ khi chọn so sánh. Đo thực tế trước/sau trên Chromium 140 `390×844` DPR 2 (JS + layout đồng bộ): lọc `56 ↔ 11` giảm từ `71.39ms` → **`33.38ms`** (**-53.2%**), đổi bộ lọc iOS giảm từ `130.67ms` → **`31.23ms`** (**-76.1%**), đổi sắp xếp giảm từ `150.77ms` → **`85.65ms`** (**-43.2%**), bật/tắt so sánh giảm từ `12.55ms` → **`4.48ms`** (**-64.3%**). Service Worker nâng lên cache `v5` (`iphone-toolkit-static-v5` / `iphone-toolkit-data-v5`), precache đủ **13/13** tài nguyên tĩnh + `data/tools.json`, đã kiểm tải lại ở chế độ ngoại tuyến hiển thị đủ **56/56** công cụ với **0 lỗi console** và **0 CDN/request ngoài**.
-- Liên kết kiểm ngày 22/12/2026: GitHub `HEAD` **56/56 trả 200**; **5/5** URL nguồn mới bổ sung trả `200`.
-- Icon PWA PNG đã tạo từ SVG gốc: `icons/icon-192.png` (192×192), `icons/icon-512.png` (512×512), `icons/icon-maskable-512.png` (512×512 maskable), `icons/apple-touch-icon.png` (180×180); manifest + service worker (cache `v5`) đã khớp các file này và chạy hoàn toàn offline không CDN.
-- Chỉ liệt kê công cụ/đường chính thức: không IPA bẻ khóa, không chứng chỉ ESign dùng chung, không script hack/key. `AltLoad` là source-available (không phải open source); `Impactor` và `PojavLauncher` đã archived và có cảnh báo trong dữ liệu (đã bổ sung dự án kế nhiệm `Amethyst (iOS)`).
+- Catalog: **56 tools / 8 categories** (`sideload`: 12, `emulator`: 10, `productivity`: 7, `media`: 6, `files`: 6, `customize`: 5, `safety`: 5, `developer`: 5) in `data/tools.json`, validated against `data/schema.json` (Draft 2020-12): **0 errors**, **56/56** unique `id` and `github_url`.
+- `ios_min` with an official source: **47/56 entries** (all **9/9** `null` entries re-checked on 22/12/2026; all **9/56 entries stay `null`** because they are desktop/CLI tools, web apps, AltStore/SideStore data sources or reference lists with no official `ios_min` — not guessed).
+- `iphone11` with an official source verified from the repo's README/Wiki/official iOS docs & Apple Support (not inferred from `ios_min`): **7/56 entries** (all **52/52** `null` entries re-checked on 22/12/2026, adding **+3** newly sourced entries: `Provenance`, `UTM`, `WorkTweaks`, alongside `PojavLauncher`, `Misaka`, `Amethyst (iOS)`, `TrollStore`; all record the source URL + check date in `source_note`). **49/56 entries stay `null`** with the UI label **Chưa rõ** (unknown) — and the whole catalog has **not yet been tested on Safari / a real physical iPhone**.
+- Search, filter, favorites & compare: Vietnamese accent-insensitive search (`gia lap` matches `giả lập` = **11/56**), `iOS của máy bạn` (your iOS) filter (`#filter-ios`, keeping the 9 unknown-`ios_min` entries with a `? iOS chưa xác minh` label), `Chỉ hỗ trợ iPhone 11` (iPhone 11 only) filter (**7/56**), **Favorites** saved in `localStorage` + **Favorites only** filter, and **compare up to 3 tools side by side** across 8 spec groups (category, minimum iOS, iPhone 11, license, install method, risks, updated, link) with a **Clear selection** button, limit warnings in both the compare bar and the detail modal, and clear Vietnamese empty states.
+- Accessibility (a11y) & keyboard: standardized `aria-labelledby="modal-title"`, background locked with `aria-hidden="true"` + `inert` while the modal is open, `#modal-body` keyboard-scrollable (`tabindex="0"`), safe focus restore when closing the modal or un-favoriting inside the favorites filter; compare table has `<caption>` + `id`/`headers` on **24/24** `<td>` cells and sensible focus retention when removing chips/columns/clearing the selection; `aria-live` regions separated from the 56-card grid and interactive button bar; `aria-pressed` synced for **6/6** iOS quick-select buttons and clearer `:focus-visible` outlines.
+- 390px render test on **Chromium 140.0.7339.16** headless (viewport `390×844` DPR 2):
+  - Default state: `scrollWidth = 390px`, **0 horizontally overflowing elements**, **248/248** touch targets `>= 44px`, **7/7** inputs/selects at `16px` font size (`48px` tall, avoiding iOS auto-zoom), **0 console errors**, **0 external network requests / CDN**.
+  - 3-tool side-by-side compare state (`390×844`): `scrollWidth = 390px`, **0 horizontally overflowing elements**, **260/260** touch targets `>= 44px`, **0 console errors**.
+  - **Test limits:** Only tested on Chromium 140 headless (Linux), **not yet on Safari or a real physical iPhone** (including PWA "Add to Home Screen" installation and real-world checks on an iPhone 11).
+- Performance & offline (PWA): uses `Intl.Collator('vi')` with 3 sort orders precomputed at data load, all 56 tool cards attached up front with only `hidden` toggled when filtering (DOM re-sorted only when the sort type changes) and local card-button updates when toggling compare. Measured before/after on Chromium 140 `390×844` DPR 2 (synchronous JS + layout): filtering `56 ↔ 11` dropped from `71.39ms` → **`33.38ms`** (**-53.2%**), changing the iOS filter from `130.67ms` → **`31.23ms`** (**-76.1%**), changing sort from `150.77ms` → **`85.65ms`** (**-43.2%**), toggling compare from `12.55ms` → **`4.48ms`** (**-64.3%**). Service Worker bumped to cache `v5` (`iphone-toolkit-static-v5` / `iphone-toolkit-data-v5`), precaching all **13/13** static assets + `data/tools.json`; offline reload verified showing all **56/56** tools with **0 console errors** and **0 CDN/external requests**.
+- Links checked 22/12/2026: GitHub `HEAD` **56/56 returned 200**; **5/5** newly added source URLs returned `200`.
+- PWA PNG icons generated from the original SVG: `icons/icon-192.png` (192×192), `icons/icon-512.png` (512×512), `icons/icon-maskable-512.png` (512×512 maskable), `icons/apple-touch-icon.png` (180×180); manifest + service worker (cache `v5`) match these files and run fully offline with no CDN.
+- Only official tools/paths are listed: no cracked IPAs, no shared ESign certificates, no hack scripts/keys. `AltLoad` is source-available (not open source); `Impactor` and `PojavLauncher` are archived with warnings in the data (successor project `Amethyst (iOS)` added).
