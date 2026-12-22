@@ -45,7 +45,8 @@ iphone-toolkit/
 - `stats` & `results-count`: Thống kê tổng quan (`#stats-bar`) và thanh đếm kết quả hiển thị ngay trên lưới công cụ (`#results-bar`), tách rõ số công cụ đạt iOS tối thiểu có nguồn và số công cụ chưa xác minh `ios_min`.
 - `search`: Tìm kiếm tức thì theo tên, mã định danh, mô tả, nhóm, giấy phép và cách cài đặt (hỗ trợ đầy đủ tiếng Việt có dấu, không dấu và chuẩn hóa dấu câu — ví dụ gõ `gia lap` ra `giả lập`, `a shell` ra `a-Shell`).
 - `filter-category`, `filter-ios` & `filter-license`: Lọc theo nhóm công cụ, phiên bản iOS tối thiểu của máy người dùng (giữ lại các mục chưa rõ `ios_min` kèm nhãn `? iOS chưa xác minh`) và giấy phép mã nguồn.
-- `filter-iphone11`: Lọc nhanh các công cụ có hỗ trợ iPhone 11 (xử lý cả kiểu `boolean` lẫn chuỗi mô tả).
+- `filter-iphone11` & `filter-favorites`: Lọc nhanh các công cụ hỗ trợ iPhone 11 và lọc **Chỉ yêu thích** (lưu danh sách yêu thích bằng `localStorage`, hiển thị số lượng trực tiếp và trạng thái rỗng tiếng Việt rõ ràng).
+- `compare-bar` & `compare`: Chọn tối đa **3 công cụ** từ thẻ công cụ hoặc modal chi tiết để so sánh cạnh nhau trong bảng (`#compare-section`) đầy đủ 8 tiêu chí (nhóm, iOS tối thiểu, iPhone 11, giấy phép, cách cài, rủi ro, cập nhật, liên kết chính thức), kèm nút **Xóa lựa chọn**, cảnh báo khi vượt giới hạn 3 mục và trạng thái rỗng tiếng Việt rõ ràng.
 - `sort`: Sắp xếp theo Tên A → Z, Cập nhật mới nhất hoặc Cập nhật cũ nhất.
 - `detail`: Cửa sổ chi tiết (modal) hiển thị đầy đủ mọi trường dữ liệu, chỉ mở liên kết `http`/`https` với `rel="noopener"`, đóng bằng nút / phím `Esc` / vùng nền và hỗ trợ khóa vùng tiêu điểm (focus trap).
 - `device-check`: Đối chiếu dòng máy iPhone + phiên bản iOS với `ios_min` và `iphone11` (xử lý `ios_min` trống/không rõ thành `"chưa rõ"` kèm cảnh báo chưa xác minh trên máy thật).

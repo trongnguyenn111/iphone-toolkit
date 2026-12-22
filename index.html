@@ -165,16 +165,29 @@
         </div>
 
         <div class="toolbar-actions">
-          <label class="checkbox-card" for="filter-iphone11">
-            <input
-              type="checkbox"
-              id="filter-iphone11"
-              class="checkbox-input"
-              data-feature="filter-iphone11"
-              aria-label="Chỉ lọc công cụ hỗ trợ iPhone 11"
-            >
-            <span class="checkbox-text">Chỉ hiện công cụ hỗ trợ iPhone 11</span>
-          </label>
+          <div class="toolbar-toggles">
+            <label class="checkbox-card" for="filter-iphone11">
+              <input
+                type="checkbox"
+                id="filter-iphone11"
+                class="checkbox-input"
+                data-feature="filter-iphone11"
+                aria-label="Chỉ lọc công cụ hỗ trợ iPhone 11"
+              >
+              <span class="checkbox-text">Chỉ hỗ trợ iPhone 11</span>
+            </label>
+
+            <label class="checkbox-card checkbox-card-fav" for="filter-favorites">
+              <input
+                type="checkbox"
+                id="filter-favorites"
+                class="checkbox-input"
+                data-feature="filter-favorites"
+                aria-label="Chỉ hiển thị công cụ yêu thích"
+              >
+              <span class="checkbox-text">Chỉ yêu thích (<span id="favorites-count">0</span>)</span>
+            </label>
+          </div>
 
           <button type="button" id="reset-filters-btn" class="btn btn-ghost" aria-label="Đặt lại toàn bộ tìm kiếm và bộ lọc">
             Đặt lại bộ lọc
@@ -187,12 +200,56 @@
         <span id="results-ios-note" class="results-note" hidden></span>
       </div>
 
+      <div id="compare-bar" class="compare-bar glass-panel" data-feature="compare-bar" aria-live="polite">
+        <div class="compare-bar-head">
+          <p id="compare-bar-status" class="compare-bar-status">So sánh: <strong>0 / 3</strong> công cụ đã chọn</p>
+          <div class="compare-bar-actions">
+            <a id="compare-jump-btn" class="btn btn-primary btn-compact" href="#compare-section">Xem bảng so sánh</a>
+            <button type="button" id="compare-bar-clear-btn" class="btn btn-ghost btn-compact" hidden aria-label="Xóa toàn bộ công cụ đang chọn để so sánh">
+              Xóa lựa chọn
+            </button>
+          </div>
+        </div>
+        <div id="compare-bar-chips" class="compare-chips" hidden></div>
+        <p id="compare-bar-notice" class="compare-notice" role="status" aria-live="polite" hidden></p>
+      </div>
+
       <div id="tools-grid" class="tools-grid" aria-live="polite"></div>
 
       <div id="empty-state" class="empty-state glass-panel" hidden aria-live="polite">
         <p id="empty-state-title" class="empty-title">Không tìm thấy công cụ phù hợp</p>
         <p id="empty-state-desc" class="empty-desc">Hãy thử đổi từ khóa khác hoặc đặt lại các điều kiện lọc hiện tại.</p>
         <button type="button" id="empty-reset-btn" class="btn btn-primary">Xóa bộ lọc &amp; hiện tất cả</button>
+      </div>
+    </section>
+
+    <!-- So sánh công cụ cạnh nhau (tối đa 3 công cụ) -->
+    <section id="compare-section" class="section-card glass-panel" data-feature="compare" aria-labelledby="compare-heading">
+      <div class="compare-section-head">
+        <div>
+          <span class="section-tag">Đối chiếu nhanh</span>
+          <h2 id="compare-heading">So sánh công cụ cạnh nhau</h2>
+          <p class="section-desc">Chọn tối đa 3 công cụ từ danh sách phía trên để đối chiếu nhóm, iOS tối thiểu, iPhone 11, giấy phép, cách cài, rủi ro, ngày cập nhật và liên kết chính thức.</p>
+        </div>
+        <button type="button" id="compare-clear-btn" class="btn btn-ghost" hidden aria-label="Xóa lựa chọn so sánh">
+          Xóa lựa chọn
+        </button>
+      </div>
+
+      <div id="compare-empty" class="compare-empty">
+        <p class="compare-empty-title">Chưa chọn công cụ nào để so sánh</p>
+        <p class="compare-empty-desc">Nhấn nút <strong>+ So sánh</strong> trên từng thẻ công cụ (tối đa 3 mục) để xem bảng so sánh chi tiết cạnh nhau tại đây.</p>
+        <a class="btn btn-primary" href="#tools-section">Chọn công cụ để so sánh</a>
+      </div>
+
+      <div id="compare-content" hidden>
+        <p id="compare-hint" class="compare-hint" hidden></p>
+        <div class="compare-table-wrap">
+          <table class="compare-table" aria-describedby="compare-heading">
+            <thead id="compare-thead"></thead>
+            <tbody id="compare-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -416,6 +473,7 @@
       <div id="modal-body" class="modal-body"></div>
 
       <div class="modal-footer">
+        <div id="modal-quick-actions" class="modal-quick-actions"></div>
         <div id="modal-links" class="modal-links"></div>
         <button type="button" id="modal-footer-close" class="btn btn-ghost" aria-label="Đóng chi tiết công cụ">
           Đóng

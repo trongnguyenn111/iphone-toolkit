@@ -78,9 +78,20 @@
     }
   };
 
+  const FAVORITES_STORAGE_KEY = 'iphone-toolkit:favorites:v1';
+  const COMPARE_STORAGE_KEY = 'iphone-toolkit:compare:v1';
+  const MAX_COMPARE = 3;
+
   const state = {
     tools: [],
+    toolsById: new Map(),
+    cardNodes: new Map(),
+    verifiedCount: 0,
     filteredTools: [],
+    lastRenderedKey: '',
+    favorites: new Set(),
+    compareIds: [],
+    compareNotice: '',
     isSample: false,
     dataLoaded: false,
     activeToolId: null,
@@ -291,6 +302,9 @@
     const iosMinTuple = parseIosVersion(ios_min);
     const updatedTs = parseTimestamp(last_updated);
     const categoryDisplay = categoryLabel(category);
+    const shortLicense = shortLicenseLabel(license);
+    const iosDisplay = iosMinTuple ? `iOS ${ios_min}+` : 'Chưa xác minh';
+    const updatedDisplay = last_updated || 'Chưa xác minh';
 
     const searchHaystackRaw = `${name} ${id} ${category} ${categoryDisplay} ${description_vi} ${license} ${install_method_vi}`.toLowerCase();
     const searchHaystackFolded = foldVietnamese(searchHaystackRaw);
@@ -314,10 +328,76 @@
       _iphone11: iphone11Info,
       _iosMinTuple: iosMinTuple,
       _updatedTs: updatedTs,
+      _categoryDisplay: categoryDisplay,
+      _shortLicense: shortLicense,
+      _iosDisplay: iosDisplay,
+      _updatedDisplay: updatedDisplay,
       _searchRaw: searchHaystackRaw,
       _searchFolded: searchHaystackFolded,
       _searchClean: searchHaystackClean
     };
+  }
+
+  /* ------------------------------------------------------------------------
+     Local Storage Helpers (Favorites & Compare Selection)
+     ------------------------------------------------------------------------ */
+
+  function readStorageArray(key) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter((item) => typeof item === 'string' && item.trim().length > 0);
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function writeStorageArray(key, arr) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(arr));
+    } catch (_) {
+      // Ignore storage quota / private mode restrictions
+    }
+  }
+
+  function loadPersistedSelections() {
+    state.favorites = new Set(readStorageArray(FAVORITES_STORAGE_KEY));
+    const savedCompare = readStorageArray(COMPARE_STORAGE_KEY);
+    const uniqueCompare = [];
+    for (const id of savedCompare) {
+      if (!uniqueCompare.includes(id)) {
+        uniqueCompare.push(id);
+        if (uniqueCompare.length >= MAX_COMPARE) break;
+      }
+    }
+    state.compareIds = uniqueCompare;
+  }
+
+  function saveFavorites() {
+    writeStorageArray(FAVORITES_STORAGE_KEY, Array.from(state.favorites));
+  }
+
+  function saveCompareIds() {
+    writeStorageArray(COMPARE_STORAGE_KEY, state.compareIds);
+  }
+
+  function getActiveFavoritesCount() {
+    let count = 0;
+    for (const id of state.favorites) {
+      if (state.toolsById.has(id)) count += 1;
+    }
+    return count;
+  }
+
+  function getActiveCompareTools() {
+    const tools = [];
+    for (const id of state.compareIds) {
+      const tool = state.toolsById.get(id);
+      if (tool) tools.push(tool);
+    }
+    return tools;
   }
 
   function extractToolsPayload(payload) {
@@ -363,8 +443,19 @@
     }
 
     state.tools = rawList.map(normalizeTool);
+    state.toolsById = new Map(state.tools.map((tool) => [tool.id, tool]));
+    state.verifiedCount = state.tools.reduce((acc, tool) => acc + (tool.verified ? 1 : 0), 0);
     state.isSample = usingSample;
     state.dataLoaded = true;
+
+    // Prune stale compare IDs that do not exist in the loaded dataset
+    if (!usingSample) {
+      const validCompare = state.compareIds.filter((id) => state.toolsById.has(id)).slice(0, MAX_COMPARE);
+      if (validCompare.length !== state.compareIds.length) {
+        state.compareIds = validCompare;
+        saveCompareIds();
+      }
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -388,11 +479,29 @@
     dom.filterLicense = document.getElementById('filter-license');
     dom.sortSelect = document.getElementById('sort-select');
     dom.filterIphone11 = document.getElementById('filter-iphone11');
+    dom.filterFavorites = document.getElementById('filter-favorites');
+    dom.filterFavoritesCard = dom.filterFavorites ? dom.filterFavorites.closest('.checkbox-card-fav') : null;
+    dom.favoritesCount = document.getElementById('favorites-count');
     dom.resetFiltersBtn = document.getElementById('reset-filters-btn');
 
     dom.resultsBar = document.getElementById('results-bar');
     dom.resultsSummary = document.getElementById('results-summary');
     dom.resultsIosNote = document.getElementById('results-ios-note');
+
+    dom.compareBar = document.getElementById('compare-bar');
+    dom.compareBarStatus = document.getElementById('compare-bar-status');
+    dom.compareJumpBtn = document.getElementById('compare-jump-btn');
+    dom.compareBarClearBtn = document.getElementById('compare-bar-clear-btn');
+    dom.compareBarChips = document.getElementById('compare-bar-chips');
+    dom.compareBarNotice = document.getElementById('compare-bar-notice');
+
+    dom.compareSection = document.getElementById('compare-section');
+    dom.compareClearBtn = document.getElementById('compare-clear-btn');
+    dom.compareEmpty = document.getElementById('compare-empty');
+    dom.compareContent = document.getElementById('compare-content');
+    dom.compareHint = document.getElementById('compare-hint');
+    dom.compareThead = document.getElementById('compare-thead');
+    dom.compareTbody = document.getElementById('compare-tbody');
 
     dom.toolsGrid = document.getElementById('tools-grid');
     dom.emptyState = document.getElementById('empty-state');
@@ -411,6 +520,7 @@
     dom.modalCategory = document.getElementById('modal-category');
     dom.modalTitle = document.getElementById('modal-title');
     dom.modalBody = document.getElementById('modal-body');
+    dom.modalQuickActions = document.getElementById('modal-quick-actions');
     dom.modalLinks = document.getElementById('modal-links');
     dom.modalCloseBtn = document.getElementById('modal-close-btn');
     dom.modalFooterClose = document.getElementById('modal-footer-close');
@@ -450,14 +560,384 @@
       'Tất cả nhóm',
       state.tools.map((t) => ({
         value: t.category,
-        label: categoryLabel(t.category)
+        label: t._categoryDisplay
       }))
     );
     populateSelectOptions(
       dom.filterLicense,
       'Tất cả giấy phép',
-      state.tools.map((t) => shortLicenseLabel(t.license))
+      state.tools.map((t) => t._shortLicense)
     );
+  }
+
+  /* ------------------------------------------------------------------------
+     Reusable Tool Card Nodes + Favorites & Compare State Sync
+     ------------------------------------------------------------------------ */
+
+  function buildToolCardNodes() {
+    state.cardNodes.clear();
+    const template = document.createElement('template');
+
+    for (const tool of state.tools) {
+      const verifiedBadge = tool.verified
+        ? '<span class="badge badge-verified">✓ Đã xác minh</span>'
+        : '<span class="badge badge-unverified">Chưa xác minh</span>';
+
+      const iosBadgeSlot = tool._iosMinTuple
+        ? '<span class="badge badge-ios-ok" data-role="ios-ok-badge" hidden></span>'
+        : '<span class="badge badge-ios-unknown">? iOS chưa xác minh</span>';
+
+      const iosChipClass = tool._iosMinTuple ? 'meta-chip' : 'meta-chip meta-chip-unknown';
+      const iphone11ChipClass = tool._iphone11.unknown ? 'meta-chip meta-chip-unknown' : 'meta-chip';
+
+      template.innerHTML = `
+        <article class="tool-card" data-tool-id="${escapeHtml(tool.id)}">
+          <div class="tool-card-top">
+            <div class="tool-badges">
+              <span class="badge badge-cyan">${escapeHtml(tool._categoryDisplay)}</span>
+              ${verifiedBadge}
+              ${iosBadgeSlot}
+            </div>
+            <h3 class="tool-name">${escapeHtml(tool.name)}</h3>
+            <p class="tool-desc">${escapeHtml(tool.description_vi)}</p>
+          </div>
+
+          <div>
+            <ul class="tool-meta-list" aria-label="Thông số tóm tắt">
+              <li class="${iosChipClass}">iOS tối thiểu: <strong>${escapeHtml(tool._iosDisplay)}</strong></li>
+              <li class="${iphone11ChipClass}">iPhone 11: <strong>${escapeHtml(tool._iphone11.label)}</strong></li>
+              <li class="meta-chip">Giấy phép: <strong>${escapeHtml(tool._shortLicense)}</strong></li>
+            </ul>
+
+            <div class="tool-card-footer">
+              <span class="tool-updated">Cập nhật: ${escapeHtml(tool._updatedDisplay)}</span>
+              <div class="tool-card-actions">
+                <button
+                  type="button"
+                  class="card-action-btn card-fav-btn"
+                  data-action="favorite"
+                  data-tool-id="${escapeHtml(tool.id)}"
+                  aria-pressed="false"
+                  aria-label="Thêm ${escapeHtml(tool.name)} vào yêu thích"
+                  title="Yêu thích"
+                >☆</button>
+                <button
+                  type="button"
+                  class="card-action-btn card-compare-btn"
+                  data-action="compare"
+                  data-tool-id="${escapeHtml(tool.id)}"
+                  aria-pressed="false"
+                  aria-label="Chọn ${escapeHtml(tool.name)} để so sánh"
+                >+ So sánh</button>
+                <button
+                  type="button"
+                  class="tool-detail-btn"
+                  data-action="detail"
+                  data-tool-id="${escapeHtml(tool.id)}"
+                  aria-label="Xem chi tiết công cụ ${escapeHtml(tool.name)}"
+                >Chi tiết →</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `.trim();
+
+      const card = template.content.firstElementChild;
+      state.cardNodes.set(tool.id, {
+        card,
+        iosOkBadge: card.querySelector('[data-role="ios-ok-badge"]'),
+        favBtn: card.querySelector('[data-action="favorite"]'),
+        compareBtn: card.querySelector('[data-action="compare"]'),
+        lastIosLabel: ''
+      });
+    }
+
+    syncAllCardActionStates();
+  }
+
+  function syncCardActionState(toolId) {
+    const tool = state.toolsById.get(toolId);
+    const refs = state.cardNodes.get(toolId);
+    if (!tool || !refs) return;
+
+    const isFav = state.favorites.has(toolId);
+    const isCompared = state.compareIds.includes(toolId);
+    const compareAtLimit = state.compareIds.length >= MAX_COMPARE && !isCompared;
+
+    refs.card.classList.toggle('is-favorite', isFav);
+    refs.card.classList.toggle('is-compared', isCompared);
+
+    if (refs.favBtn) {
+      refs.favBtn.classList.toggle('is-active', isFav);
+      refs.favBtn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+      refs.favBtn.setAttribute(
+        'aria-label',
+        isFav ? `Bỏ ${tool.name} khỏi yêu thích` : `Thêm ${tool.name} vào yêu thích`
+      );
+      refs.favBtn.textContent = isFav ? '★' : '☆';
+    }
+
+    if (refs.compareBtn) {
+      refs.compareBtn.classList.toggle('is-active', isCompared);
+      refs.compareBtn.classList.toggle('is-limit', compareAtLimit);
+      refs.compareBtn.setAttribute('aria-pressed', isCompared ? 'true' : 'false');
+      refs.compareBtn.setAttribute(
+        'aria-label',
+        isCompared
+          ? `Bỏ ${tool.name} khỏi danh sách so sánh`
+          : `Chọn ${tool.name} để so sánh`
+      );
+      refs.compareBtn.textContent = isCompared ? '✓ Đã chọn' : '+ So sánh';
+    }
+  }
+
+  function syncAllCardActionStates() {
+    for (const toolId of state.cardNodes.keys()) {
+      syncCardActionState(toolId);
+    }
+  }
+
+  function updateFavoritesBadge() {
+    if (!dom.favoritesCount) return;
+    dom.favoritesCount.textContent = String(getActiveFavoritesCount());
+  }
+
+  function toggleFavorite(toolId) {
+    if (!state.toolsById.has(toolId)) return;
+
+    if (state.favorites.has(toolId)) {
+      state.favorites.delete(toolId);
+    } else {
+      state.favorites.add(toolId);
+    }
+
+    saveFavorites();
+    updateFavoritesBadge();
+    syncCardActionState(toolId);
+
+    if (state.activeToolId === toolId) {
+      renderModalQuickActions(state.toolsById.get(toolId));
+    }
+
+    if (dom.filterFavorites && dom.filterFavorites.checked) {
+      applyFiltersAndRender();
+    }
+  }
+
+  function toggleCompare(toolId) {
+    if (!state.toolsById.has(toolId)) return;
+
+    const existingIndex = state.compareIds.indexOf(toolId);
+    if (existingIndex !== -1) {
+      state.compareIds.splice(existingIndex, 1);
+      state.compareNotice = '';
+    } else if (state.compareIds.length >= MAX_COMPARE) {
+      state.compareNotice =
+        'Chỉ chọn tối đa 3 công cụ để so sánh cùng lúc. Hãy bỏ bớt 1 mục hoặc nhấn "Xóa lựa chọn" trước khi thêm mới.';
+      renderCompareBar();
+      return;
+    } else {
+      state.compareIds.push(toolId);
+      state.compareNotice = '';
+    }
+
+    saveCompareIds();
+    syncAllCardActionStates();
+    renderCompareUI();
+
+    if (state.activeToolId) {
+      renderModalQuickActions(state.toolsById.get(state.activeToolId));
+    }
+  }
+
+  function removeCompareTool(toolId) {
+    const idx = state.compareIds.indexOf(toolId);
+    if (idx === -1) return;
+    state.compareIds.splice(idx, 1);
+    state.compareNotice = '';
+    saveCompareIds();
+    syncAllCardActionStates();
+    renderCompareUI();
+
+    if (state.activeToolId) {
+      renderModalQuickActions(state.toolsById.get(state.activeToolId));
+    }
+  }
+
+  function clearCompareSelection() {
+    if (state.compareIds.length === 0 && !state.compareNotice) return;
+    state.compareIds = [];
+    state.compareNotice = '';
+    saveCompareIds();
+    syncAllCardActionStates();
+    renderCompareUI();
+
+    if (state.activeToolId) {
+      renderModalQuickActions(state.toolsById.get(state.activeToolId));
+    }
+  }
+
+  function renderCompareBar() {
+    if (!dom.compareBar) return;
+    const activeTools = getActiveCompareTools();
+    const count = activeTools.length;
+
+    if (dom.compareBarStatus) {
+      dom.compareBarStatus.innerHTML =
+        `So sánh: <strong>${count} / ${MAX_COMPARE}</strong> công cụ đã chọn`;
+    }
+
+    if (dom.compareBarClearBtn) {
+      dom.compareBarClearBtn.hidden = count === 0;
+    }
+
+    if (dom.compareJumpBtn) {
+      dom.compareJumpBtn.textContent =
+        count > 0 ? `Xem bảng so sánh (${count})` : 'Xem bảng so sánh';
+    }
+
+    if (dom.compareBarChips) {
+      if (count === 0) {
+        dom.compareBarChips.hidden = true;
+        dom.compareBarChips.innerHTML = '';
+      } else {
+        dom.compareBarChips.hidden = false;
+        dom.compareBarChips.innerHTML = activeTools
+          .map(
+            (tool) => `
+              <button
+                type="button"
+                class="compare-chip-btn"
+                data-remove-compare="${escapeHtml(tool.id)}"
+                aria-label="Bỏ ${escapeHtml(tool.name)} khỏi danh sách so sánh"
+              >
+                <span class="compare-chip-name">${escapeHtml(tool.name)}</span>
+                <span class="compare-chip-x" aria-hidden="true">✕</span>
+              </button>
+            `
+          )
+          .join('');
+      }
+    }
+
+    if (dom.compareBarNotice) {
+      if (state.compareNotice) {
+        dom.compareBarNotice.textContent = state.compareNotice;
+        dom.compareBarNotice.hidden = false;
+      } else {
+        dom.compareBarNotice.textContent = '';
+        dom.compareBarNotice.hidden = true;
+      }
+    }
+  }
+
+  function renderCompareTable() {
+    if (!dom.compareSection) return;
+    const activeTools = getActiveCompareTools();
+    const count = activeTools.length;
+
+    if (dom.compareClearBtn) {
+      dom.compareClearBtn.hidden = count === 0;
+    }
+
+    if (count === 0) {
+      dom.compareEmpty.hidden = false;
+      dom.compareContent.hidden = true;
+      dom.compareThead.innerHTML = '';
+      dom.compareTbody.innerHTML = '';
+      return;
+    }
+
+    dom.compareEmpty.hidden = true;
+    dom.compareContent.hidden = false;
+
+    if (dom.compareHint) {
+      if (count === 1) {
+        dom.compareHint.textContent =
+          'Đã chọn 1 / 3 công cụ. Hãy chọn thêm 1–2 công cụ nữa ở danh sách phía trên để đối chiếu trực tiếp cạnh nhau.';
+        dom.compareHint.hidden = false;
+      } else {
+        dom.compareHint.textContent = '';
+        dom.compareHint.hidden = true;
+      }
+    }
+
+    dom.compareThead.innerHTML = `
+      <tr>
+        ${activeTools
+          .map(
+            (tool) => `
+              <th scope="col" class="compare-col-head">
+                <div class="compare-head-inner">
+                  <span class="compare-tool-title">${escapeHtml(tool.name)}</span>
+                  <button
+                    type="button"
+                    class="compare-remove-btn"
+                    data-remove-compare="${escapeHtml(tool.id)}"
+                    aria-label="Bỏ ${escapeHtml(tool.name)} khỏi bảng so sánh"
+                  >✕ Bỏ</button>
+                </div>
+              </th>
+            `
+          )
+          .join('')}
+      </tr>
+    `;
+
+    const buildRow = (label, cellRenderer) => `
+      <tr class="compare-attr-row">
+        <th colspan="${count}" scope="colgroup">${escapeHtml(label)}</th>
+      </tr>
+      <tr class="compare-val-row">
+        ${activeTools.map((tool) => `<td>${cellRenderer(tool)}</td>`).join('')}
+      </tr>
+    `;
+
+    const rowsHtml = [
+      buildRow('Nhóm', (tool) => `<strong>${escapeHtml(tool._categoryDisplay)}</strong>`),
+      buildRow('iOS tối thiểu', (tool) =>
+        tool._iosMinTuple
+          ? `<strong>${escapeHtml(tool._iosDisplay)}</strong>`
+          : '<span class="compare-val-unknown">Chưa xác minh</span>'
+      ),
+      buildRow('iPhone 11', (tool) => {
+        if (tool._iphone11.unknown) {
+          return '<span class="compare-val-unknown">Chưa rõ</span>';
+        }
+        if (tool._iphone11.supported) {
+          return `<span class="compare-val-ok">✓ ${escapeHtml(tool._iphone11.label)}</span>`;
+        }
+        return `<span class="compare-val-no">✕ ${escapeHtml(tool._iphone11.label)}</span>`;
+      }),
+      buildRow('Giấy phép', (tool) => escapeHtml(tool.license)),
+      buildRow('Cách cài đặt', (tool) => escapeHtml(tool.install_method_vi)),
+      buildRow('Rủi ro & lưu ý', (tool) => escapeHtml(tool.risk_vi)),
+      buildRow('Cập nhật lần cuối', (tool) => escapeHtml(tool._updatedDisplay)),
+      buildRow('Liên kết chính thức', (tool) => {
+        const links = [];
+        if (tool.github_url) {
+          links.push(
+            `<a class="compare-link-btn" href="${escapeHtml(tool.github_url)}" target="_blank" rel="noopener noreferrer" aria-label="Mở GitHub của ${escapeHtml(tool.name)}">GitHub ↗</a>`
+          );
+        }
+        if (tool.homepage) {
+          links.push(
+            `<a class="compare-link-btn compare-link-btn-secondary" href="${escapeHtml(tool.homepage)}" target="_blank" rel="noopener noreferrer" aria-label="Mở trang chủ của ${escapeHtml(tool.name)}">Trang chủ ↗</a>`
+          );
+        }
+        if (links.length === 0) {
+          return '<span class="compare-val-unknown">Chưa khai báo</span>';
+        }
+        return `<div class="compare-links-stack">${links.join('')}</div>`;
+      })
+    ].join('');
+
+    dom.compareTbody.innerHTML = rowsHtml;
+  }
+
+  function renderCompareUI() {
+    renderCompareBar();
+    renderCompareTable();
   }
 
   /* ------------------------------------------------------------------------
@@ -474,11 +954,19 @@
     const userIosTuple = parseIosVersion(selectedIos);
     const selectedLicense = dom.filterLicense.value;
     const onlyIphone11 = dom.filterIphone11.checked;
+    const onlyFavorites = dom.filterFavorites ? dom.filterFavorites.checked : false;
     const sortBy = dom.sortSelect.value;
+
+    if (dom.filterFavoritesCard) {
+      dom.filterFavoritesCard.classList.toggle('is-checked', onlyFavorites);
+    }
 
     dom.clearSearchBtn.hidden = rawQuery.length === 0;
 
     const filtered = state.tools.filter((tool) => {
+      if (onlyFavorites && !state.favorites.has(tool.id)) {
+        return false;
+      }
       if (rawQuery) {
         const matchesRaw = tool._searchRaw.includes(queryLower);
         const matchesFolded = queryFolded ? tool._searchFolded.includes(queryFolded) : false;
@@ -491,7 +979,7 @@
       if (userIosTuple && tool._iosMinTuple && compareVersions(userIosTuple, tool._iosMinTuple) < 0) {
         return false;
       }
-      if (selectedLicense && shortLicenseLabel(tool.license) !== selectedLicense) {
+      if (selectedLicense && tool._shortLicense !== selectedLicense) {
         return false;
       }
       if (onlyIphone11 && !tool._iphone11.supported) {
@@ -525,9 +1013,10 @@
       selectedIos,
       userIosTuple,
       selectedLicense,
-      onlyIphone11
+      onlyIphone11,
+      onlyFavorites
     });
-    renderToolCards(selectedIos, userIosTuple);
+    renderToolCards(selectedIos, userIosTuple, onlyFavorites);
   }
 
   function renderResultsSummary(ctx) {
@@ -537,13 +1026,14 @@
     const shown = state.filteredTools.length;
     const unknownIosShown = state.filteredTools.filter((t) => !t._iosMinTuple).length;
     const knownIosShown = shown - unknownIosShown;
+    const favTag = ctx.onlyFavorites ? ' trong danh sách yêu thích' : '';
     const hasFilter = Boolean(
-      ctx.rawQuery || ctx.selectedCategory || ctx.userIosTuple || ctx.selectedLicense || ctx.onlyIphone11
+      ctx.rawQuery || ctx.selectedCategory || ctx.userIosTuple || ctx.selectedLicense || ctx.onlyIphone11 || ctx.onlyFavorites
     );
 
     if (ctx.userIosTuple) {
       dom.resultsSummary.textContent =
-        `Hiển thị ${shown} / ${total} công cụ cho iOS ${ctx.selectedIos} (${knownIosShown} đạt iOS tối thiểu có nguồn, ${unknownIosShown} chưa xác minh ios_min).`;
+        `Hiển thị ${shown} / ${total} công cụ${favTag} cho iOS ${ctx.selectedIos} (${knownIosShown} đạt iOS tối thiểu có nguồn, ${unknownIosShown} chưa xác minh ios_min).`;
       if (dom.resultsIosNote) {
         dom.resultsIosNote.textContent =
           'Công cụ chưa rõ ios_min vẫn được giữ lại kèm nhãn "iOS chưa xác minh".';
@@ -559,21 +1049,15 @@
     if (hasFilter) {
       const queryPart = ctx.rawQuery ? ` khớp "${ctx.rawQuery}"` : '';
       dom.resultsSummary.textContent =
-        `Tìm thấy ${shown} / ${total} công cụ${queryPart} (${knownIosShown} có nguồn iOS tối thiểu, ${unknownIosShown} chưa xác minh).`;
+        `Tìm thấy ${shown} / ${total} công cụ${favTag}${queryPart} (${knownIosShown} có nguồn iOS tối thiểu, ${unknownIosShown} chưa xác minh).`;
     } else {
       dom.resultsSummary.textContent =
         `Đang hiển thị ${shown} / ${total} công cụ (${knownIosShown} có nguồn iOS tối thiểu, ${unknownIosShown} chưa xác minh).`;
     }
   }
 
-  function renderStats() {
-    const total = state.tools.length;
-    const shown = state.filteredTools.length;
-    const verifiedCount = state.tools.filter((t) => t.verified).length;
-
-    dom.statCount.textContent = `${shown} / ${total}`;
-    dom.statVerified.textContent = `${verifiedCount}`;
-
+  function renderStaticSourceStats() {
+    dom.statVerified.textContent = `${state.verifiedCount}`;
     dom.sampleBanner.hidden = !state.isSample;
 
     dom.statSource.classList.remove('is-sample', 'is-live');
@@ -588,75 +1072,81 @@
     }
   }
 
-  function getIosDisplayLabel(tool) {
-    if (!tool._iosMinTuple) return 'Chưa xác minh';
-    return `iOS ${tool.ios_min}+`;
+  function renderStats() {
+    dom.statCount.textContent = `${state.filteredTools.length} / ${state.tools.length}`;
   }
 
-  function renderToolCards(selectedIos, userIosTuple) {
+  function renderToolCards(selectedIos, userIosTuple, onlyFavorites) {
     if (state.filteredTools.length === 0) {
-      dom.toolsGrid.innerHTML = '';
+      if (state.lastRenderedKey !== '') {
+        dom.toolsGrid.replaceChildren();
+        state.lastRenderedKey = '';
+      }
       dom.toolsGrid.hidden = true;
       dom.emptyState.hidden = false;
+
+      const favCount = getActiveFavoritesCount();
+      if (onlyFavorites && favCount === 0) {
+        dom.emptyStateTitle.textContent = 'Chưa có công cụ yêu thích nào';
+        dom.emptyStateDesc.textContent =
+          'Chạm vào nút ☆ trên bất kỳ thẻ công cụ nào để lưu danh sách yêu thích ngay trên trình duyệt của bạn.';
+        dom.emptyResetBtn.textContent = 'Tắt lọc yêu thích & hiện tất cả';
+      } else if (onlyFavorites && favCount > 0) {
+        dom.emptyStateTitle.textContent = 'Không có công cụ yêu thích nào khớp bộ lọc';
+        dom.emptyStateDesc.textContent =
+          `Bạn đang lưu ${favCount} công cụ yêu thích nhưng chưa có mục nào khớp các điều kiện tìm kiếm/lọc khác.`;
+        dom.emptyResetBtn.textContent = 'Xóa bộ lọc & hiện tất cả';
+      } else {
+        dom.emptyStateTitle.textContent = 'Không tìm thấy công cụ phù hợp';
+        dom.emptyStateDesc.textContent =
+          'Hãy thử đổi từ khóa khác hoặc đặt lại các điều kiện lọc hiện tại.';
+        dom.emptyResetBtn.textContent = 'Xóa bộ lọc & hiện tất cả';
+      }
       return;
     }
 
     dom.emptyState.hidden = true;
     dom.toolsGrid.hidden = false;
 
-    const cardsHtml = state.filteredTools
-      .map((tool) => {
-        const verifiedBadge = tool.verified
-          ? '<span class="badge badge-verified">✓ Đã xác minh</span>'
-          : '<span class="badge badge-unverified">Chưa xác minh</span>';
+    const iosOkText = userIosTuple ? `✓ Chạy được iOS ${selectedIos}` : '';
+    const renderKey = state.filteredTools.map((t) => t.id).join('|');
+    const needsReorder = renderKey !== state.lastRenderedKey;
 
-        let iosStatusBadge = '';
-        if (!tool._iosMinTuple) {
-          iosStatusBadge = '<span class="badge badge-ios-unknown">? iOS chưa xác minh</span>';
-        } else if (userIosTuple) {
-          iosStatusBadge = `<span class="badge badge-ios-ok">✓ Chạy được iOS ${escapeHtml(selectedIos)}</span>`;
+    if (needsReorder) {
+      const frag = document.createDocumentFragment();
+      for (const tool of state.filteredTools) {
+        const refs = state.cardNodes.get(tool.id);
+        if (!refs) continue;
+        if (refs.iosOkBadge) {
+          if (userIosTuple) {
+            if (refs.lastIosLabel !== iosOkText) {
+              refs.iosOkBadge.textContent = iosOkText;
+              refs.lastIosLabel = iosOkText;
+            }
+            refs.iosOkBadge.hidden = false;
+          } else if (!refs.iosOkBadge.hidden) {
+            refs.iosOkBadge.hidden = true;
+          }
         }
-
-        const iosLabel = getIosDisplayLabel(tool);
-        const iosChipClass = tool._iosMinTuple ? 'meta-chip' : 'meta-chip meta-chip-unknown';
-        const updatedLabel = tool.last_updated || 'Chưa xác minh';
-
-        return `
-          <article
-            class="tool-card"
-            tabindex="0"
-            role="button"
-            data-tool-id="${escapeHtml(tool.id)}"
-            aria-label="Xem chi tiết công cụ ${escapeHtml(tool.name)}"
-          >
-            <div class="tool-card-top">
-              <div class="tool-badges">
-                <span class="badge badge-cyan">${escapeHtml(categoryLabel(tool.category))}</span>
-                ${verifiedBadge}
-                ${iosStatusBadge}
-              </div>
-              <h3 class="tool-name">${escapeHtml(tool.name)}</h3>
-              <p class="tool-desc">${escapeHtml(tool.description_vi)}</p>
-            </div>
-
-            <div>
-              <ul class="tool-meta-list" aria-label="Thông số tóm tắt">
-                <li class="${iosChipClass}">iOS tối thiểu: <strong>${escapeHtml(iosLabel)}</strong></li>
-                <li class="meta-chip">iPhone 11: <strong>${escapeHtml(tool._iphone11.label)}</strong></li>
-                <li class="meta-chip">Giấy phép: <strong>${escapeHtml(shortLicenseLabel(tool.license))}</strong></li>
-              </ul>
-
-              <div class="tool-card-footer">
-                <span class="tool-updated">Cập nhật: ${escapeHtml(updatedLabel)}</span>
-                <span class="tool-detail-btn" aria-hidden="true">Chi tiết →</span>
-              </div>
-            </div>
-          </article>
-        `;
-      })
-      .join('');
-
-    dom.toolsGrid.innerHTML = cardsHtml;
+        frag.appendChild(refs.card);
+      }
+      dom.toolsGrid.replaceChildren(frag);
+      state.lastRenderedKey = renderKey;
+    } else {
+      for (const tool of state.filteredTools) {
+        const refs = state.cardNodes.get(tool.id);
+        if (!refs || !refs.iosOkBadge) continue;
+        if (userIosTuple) {
+          if (refs.lastIosLabel !== iosOkText) {
+            refs.iosOkBadge.textContent = iosOkText;
+            refs.lastIosLabel = iosOkText;
+          }
+          refs.iosOkBadge.hidden = false;
+        } else if (!refs.iosOkBadge.hidden) {
+          refs.iosOkBadge.hidden = true;
+        }
+      }
+    }
   }
 
   function resetAllFilters() {
@@ -667,6 +1157,9 @@
     }
     dom.filterLicense.value = '';
     dom.filterIphone11.checked = false;
+    if (dom.filterFavorites) {
+      dom.filterFavorites.checked = false;
+    }
     dom.sortSelect.value = 'name-asc';
     applyFiltersAndRender();
   }
@@ -675,14 +1168,41 @@
      Detail Modal (All Schema Fields, Safe Links, Esc, Backdrop, Focus Trap)
      ------------------------------------------------------------------------ */
 
+  function renderModalQuickActions(tool) {
+    if (!dom.modalQuickActions || !tool) return;
+    const isFav = state.favorites.has(tool.id);
+    const isCompared = state.compareIds.includes(tool.id);
+    const compareAtLimit = state.compareIds.length >= MAX_COMPARE && !isCompared;
+
+    dom.modalQuickActions.innerHTML = `
+      <button
+        type="button"
+        class="card-action-btn card-fav-btn${isFav ? ' is-active' : ''}"
+        data-modal-action="favorite"
+        data-tool-id="${escapeHtml(tool.id)}"
+        aria-pressed="${isFav ? 'true' : 'false'}"
+        aria-label="${isFav ? `Bỏ ${escapeHtml(tool.name)} khỏi yêu thích` : `Thêm ${escapeHtml(tool.name)} vào yêu thích`}"
+      >${isFav ? '★ Đã yêu thích' : '☆ Yêu thích'}</button>
+      <button
+        type="button"
+        class="card-action-btn card-compare-btn${isCompared ? ' is-active' : ''}${compareAtLimit ? ' is-limit' : ''}"
+        data-modal-action="compare"
+        data-tool-id="${escapeHtml(tool.id)}"
+        aria-pressed="${isCompared ? 'true' : 'false'}"
+        aria-label="${isCompared ? `Bỏ ${escapeHtml(tool.name)} khỏi danh sách so sánh` : `Chọn ${escapeHtml(tool.name)} để so sánh`}"
+      >${isCompared ? '✓ Đang so sánh' : '+ So sánh'}</button>
+    `;
+  }
+
   function openToolModal(toolId, triggerElement) {
-    const tool = state.tools.find((item) => item.id === toolId);
+    const tool = state.toolsById.get(toolId) || state.tools.find((item) => item.id === toolId);
     if (!tool) return;
 
     state.activeToolId = tool.id;
     state.lastFocusedElement = triggerElement || document.activeElement;
 
     dom.modal.setAttribute('aria-label', `Chi tiết công cụ ${tool.name}`);
+    renderModalQuickActions(tool);
     dom.modalCategory.textContent = categoryLabel(tool.category);
     dom.modalTitle.textContent = tool.name;
 
@@ -1102,24 +1622,75 @@
     dom.filterLicense.addEventListener('change', applyFiltersAndRender);
     dom.sortSelect.addEventListener('change', applyFiltersAndRender);
     dom.filterIphone11.addEventListener('change', applyFiltersAndRender);
+    if (dom.filterFavorites) {
+      dom.filterFavorites.addEventListener('change', applyFiltersAndRender);
+    }
 
     dom.resetFiltersBtn.addEventListener('click', resetAllFilters);
     dom.emptyResetBtn.addEventListener('click', resetAllFilters);
 
-    // Delegate click & keyboard activation on tool cards
+    if (dom.compareBarClearBtn) {
+      dom.compareBarClearBtn.addEventListener('click', clearCompareSelection);
+    }
+    if (dom.compareClearBtn) {
+      dom.compareClearBtn.addEventListener('click', clearCompareSelection);
+    }
+
+    if (dom.compareBarChips) {
+      dom.compareBarChips.addEventListener('click', (event) => {
+        const removeBtn = event.target.closest('[data-remove-compare]');
+        if (!removeBtn) return;
+        removeCompareTool(removeBtn.getAttribute('data-remove-compare'));
+      });
+    }
+
+    if (dom.compareThead) {
+      dom.compareThead.addEventListener('click', (event) => {
+        const removeBtn = event.target.closest('[data-remove-compare]');
+        if (!removeBtn) return;
+        removeCompareTool(removeBtn.getAttribute('data-remove-compare'));
+      });
+    }
+
+    // Delegate favorite, compare, and detail actions on tool cards
     dom.toolsGrid.addEventListener('click', (event) => {
-      const card = event.target.closest('[data-tool-id]');
+      const actionBtn = event.target.closest('[data-action]');
+      if (actionBtn) {
+        const action = actionBtn.getAttribute('data-action');
+        const toolId = actionBtn.getAttribute('data-tool-id');
+        if (action === 'favorite') {
+          toggleFavorite(toolId);
+          return;
+        }
+        if (action === 'compare') {
+          toggleCompare(toolId);
+          return;
+        }
+        if (action === 'detail') {
+          openToolModal(toolId, actionBtn);
+          return;
+        }
+      }
+
+      if (event.target.closest('button, a, input, label')) return;
+      const card = event.target.closest('.tool-card[data-tool-id]');
       if (!card) return;
-      openToolModal(card.getAttribute('data-tool-id'), card);
+      openToolModal(card.getAttribute('data-tool-id'), card.querySelector('[data-action="detail"]') || card);
     });
 
-    dom.toolsGrid.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      const card = event.target.closest('[data-tool-id]');
-      if (!card) return;
-      event.preventDefault();
-      openToolModal(card.getAttribute('data-tool-id'), card);
-    });
+    if (dom.modalQuickActions) {
+      dom.modalQuickActions.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-modal-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-modal-action');
+        const toolId = btn.getAttribute('data-tool-id');
+        if (action === 'favorite') {
+          toggleFavorite(toolId);
+        } else if (action === 'compare') {
+          toggleCompare(toolId);
+        }
+      });
+    }
 
     // Device checker events
     dom.deviceModel.addEventListener('change', evaluateDeviceCompatibility);
@@ -1153,11 +1724,16 @@
 
   async function initApp() {
     cacheDom();
+    loadPersistedSelections();
     bindEvents();
     registerServiceWorker();
 
     try {
       await loadToolsData();
+      renderStaticSourceStats();
+      buildToolCardNodes();
+      updateFavoritesBadge();
+      renderCompareUI();
       populateDynamicFilters();
       applyFiltersAndRender();
       evaluateDeviceCompatibility();
